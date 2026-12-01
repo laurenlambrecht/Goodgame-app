@@ -16,7 +16,7 @@ No Xcode project needed; `ios/` is generated at build time.
 2. **Expo account**: sign up at https://expo.dev/signup (free tier is enough to start).
 3. **App Store Connect app record**: https://appstoreconnect.apple.com → Apps → + → New App.
    - Platform iOS, name "GoodGame" (if taken, try e.g. "GoodGame: Pickup Sports"), bundle id `com.laurenlambrecht.goodgame`, SKU `goodgame-ios`.
-   - Copy the numeric **Apple ID** of the app (App Information page) into `eas.json` → `submit.production.ios.ascAppId`.
+   - Optional: `eas submit` can create this record for you on the first run. Afterwards you can pin its numeric Apple ID as `submit.production.ios.ascAppId` in `eas.json`.
 4. From `~/Desktop/GoodGame/goodgame-app` on the Mac:
    ```bash
    git pull && npm install
