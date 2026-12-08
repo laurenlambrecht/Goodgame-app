@@ -21,7 +21,10 @@ import { AREA, METRO, MetroKey, REGIONS } from './src/data';
 import { loadDemo, saveDemo, seed } from './src/demo';
 import { MapHandle, MapScreen } from './src/screens/MapScreen';
 import { PlayScreen } from './src/screens/PlayScreen';
+import { CrewScreen } from './src/screens/CrewScreen';
 import { ProfileScreen } from './src/screens/ProfileScreen';
+import { AuthGate } from './src/social/AuthGate';
+import { SocialProvider } from './src/social/SocialProvider';
 import { Actions, AppState, Ctx } from './src/store';
 import { C } from './src/theme';
 
@@ -247,14 +250,19 @@ export default function App() {
 
   return (
     <SafeAreaProvider>
+      <SocialProvider>
       <Ctx.Provider value={ctx}>
         <StatusBar style="dark" />
+        <AuthGate onMetro={setMetro}>
         <View style={{ flex: 1, backgroundColor: C.paper }}>
           <Screen on={tab === 'maps'}>
             <MapScreen ref={mapRef} />
           </Screen>
           <Screen on={tab === 'play'}>
             <PlayScreen />
+          </Screen>
+          <Screen on={tab === 'crew'}>
+            <CrewScreen />
           </Screen>
           <Screen on={tab === 'profile'}>
             <ProfileScreen />
@@ -263,7 +271,9 @@ export default function App() {
           <Sheet content={sheet} onClose={close} />
           <Toast msg={toastMsg.msg} nonce={toastMsg.nonce} />
         </View>
+        </AuthGate>
       </Ctx.Provider>
+      </SocialProvider>
     </SafeAreaProvider>
   );
 }

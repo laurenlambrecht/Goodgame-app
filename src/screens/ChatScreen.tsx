@@ -1,0 +1,167 @@
+import { useEffect, useRef, useState } from 'react';
+import { Alert, FlatList, KeyboardAvoidingView, Platform, Pressable, TextInput, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Avatar } from '../components/Avatar';
+import { Chunky } from '../components/Chunky';
+import { Eyebrow, Txt } from '../components/Txt';
+import { SPORT } from '../data';
+import { addToGroup, friendlyError, leaveGroup, sendMessage, watchMessages } from '../social/api';
+import { useFriends } from '../social/hooks';
+import { useSocial } from '../social/SocialProvider';
+import { Message } from '../social/types';
+import { C, font } from '../theme';
+
+const clock = (ms: number) => {
+  const d = new Date(ms);
+  const today = new Date().toDateString() === d.toDateString();
+  const t = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+  return today ? t : `${d.toLocaleDateString([], { month: 'short', day: 'numeric' })} · ${t}`;
+};
+
+export function ChatScreen({ groupId, onClose }: { groupId: string; onClose: () => void }) {
+  const insets = useSafeAreaInsets();
+  const { profile, groups } = useSocial();
+  const { friends } = useFriends();
+  const g = groups.find((x) => x.id === groupId);
+  const [msgs, setMsgs] = useState<Message[]>([]);
+  const [text, setText] = useState('');
+  const [panel, setPanel] = useState(false);
+  const list = useRef<FlatList<Message>>(null);
+
+  useEffect(() => watchMessages(groupId, setMsgs), [groupId]);
+
+  // Close if the chat drops out of our list (we left, or someone removed us).
+  const seen = useRef(false);
+  useEffect(() => {
+    if (g) seen.current = true;
+    else if (seen.current) onClose();
+  }, [g, onClose]);
+
+  if (!profile) return null;
+  if (!g) {
+    return (
+      <View style={{ flex: 1, backgroundColor: C.paper, alignItems: 'center', justifyContent: 'center' }}>
+        <Txt color={C.mute}>Loading chat…</Txt>
+      </View>
+    );
+  }
+
+  const send = async () => {
+    const body = text;
+    if (!body.trim()) return;
+    setText('');
+    try {
+      await sendMessage(groupId, profile, body);
+    } catch (e) {
+      setText(body);
+      Alert.alert('Not sent', friendlyError(e));
+    }
+  };
+
+  const notIn = friends.filter((x) => !g.members.includes(x.p.uid));
+  const members = g.members.map((id) => g.people[id]).filter(Boolean);
+
+  const leave = () =>
+    Alert.alert(`Leave ${g.title}?`, 'You’ll stop getting messages from this chat. A friend in it can add you back.', [
+      { text: 'Stay', style: 'cancel' },
+      { text: 'Leave', style: 'destructive', onPress: () => leaveGroup(groupId, profile.uid).then(onClose, (e) => Alert.alert('Couldn’t leave', friendlyError(e))) },
+    ]);
+
+  return (
+    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: C.paper }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <View style={{ paddingTop: 16, paddingHorizontal: 18, paddingBottom: 12, borderBottomWidth: 2, borderColor: C.ink, backgroundColor: SPORT[g.sport][1], gap: 6 }}>
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+          <Pressable onPress={onClose} hitSlop={10}>
+            <Txt w={700}>‹ Back</Txt>
+          </Pressable>
+          <Pressable onPress={() => setPanel((p) => !p)} hitSlop={10}>
+            <Txt w={700}>{panel ? 'Done' : `${g.members.length} players`}</Txt>
+          </Pressable>
+        </View>
+        <Txt w={900} size={24} style={{ letterSpacing: -0.5 }} numberOfLines={1}>{g.title}</Txt>
+        <Eyebrow color={C.body}>{[g.sport, g.schedule, g.place].filter(Boolean).join(' · ')}</Eyebrow>
+      </View>
+
+      {panel ? (
+        <FlatList
+          contentContainerStyle={{ padding: 18, gap: 10 }}
+          data={members}
+          keyExtractor={(p) => p.uid}
+          ListHeaderComponent={<Eyebrow color={C.mute}>In this chat</Eyebrow>}
+          renderItem={({ item: p }) => (
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+              <Avatar name={p.name} color={p.color} size={34} />
+              <Txt w={700} style={{ flex: 1 }}>{p.name}{p.uid === profile.uid ? ' (you)' : ''}</Txt>
+              <Txt size={13} color={C.mute}>@{p.username}</Txt>
+            </View>
+          )}
+          ListFooterComponent={
+            <View style={{ gap: 10, paddingTop: 16 }}>
+              <Eyebrow color={C.mute}>Add friends</Eyebrow>
+              {notIn.length ? (
+                notIn.map(({ p }) => (
+                  <View key={p.uid} style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+                    <Avatar name={p.name} color={p.color} size={34} />
+                    <Txt w={700} style={{ flex: 1 }}>{p.name}</Txt>
+                    <Chunky depth={3} radius={10} height={34} onPress={() => addToGroup(groupId, [p]).catch((e) => Alert.alert('Couldn’t add', friendlyError(e)))} faceStyle={{ paddingHorizontal: 14 }}>
+                      <Txt w={800} size={14}>Add</Txt>
+                    </Chunky>
+                  </View>
+                ))
+              ) : (
+                <Txt size={14} color={C.mute}>All your friends are already here. Add more friends from the Crew tab.</Txt>
+              )}
+              <Pressable onPress={leave} style={{ paddingTop: 18 }}>
+                <Txt w={700} color={C.miss}>Leave chat</Txt>
+              </Pressable>
+            </View>
+          }
+        />
+      ) : (
+        <FlatList
+          ref={list}
+          style={{ flex: 1 }}
+          contentContainerStyle={{ padding: 16, gap: 8, flexGrow: 1, justifyContent: msgs.length ? 'flex-end' : 'center' }}
+          data={msgs}
+          keyExtractor={(m) => m.id}
+          onContentSizeChange={() => list.current?.scrollToEnd({ animated: false })}
+          ListEmptyComponent={
+            <Txt color={C.mute} style={{ textAlign: 'center' }}>
+              {'No messages yet. Say who’s in for next game.'}
+            </Txt>
+          }
+          renderItem={({ item: m, index }) => {
+            const mine = m.uid === profile.uid;
+            const firstOfRun = index === 0 || msgs[index - 1].uid !== m.uid;
+            return (
+              <View style={{ alignItems: mine ? 'flex-end' : 'flex-start', marginTop: firstOfRun ? 6 : 0 }}>
+                {!mine && firstOfRun ? <Txt w={700} size={12} color={C.mute} style={{ marginBottom: 2, marginLeft: 4 }}>{m.name}</Txt> : null}
+                <View style={{ maxWidth: '80%', paddingVertical: 9, paddingHorizontal: 13, borderRadius: 16, borderWidth: 2, borderColor: C.ink, backgroundColor: mine ? C.g : C.white }}>
+                  <Txt size={15}>{m.text}</Txt>
+                </View>
+                <Txt mono size={10} color={C.tabMute} style={{ marginTop: 2, marginHorizontal: 4 }}>{clock(m.at)}</Txt>
+              </View>
+            );
+          }}
+        />
+      )}
+
+      {panel ? null : (
+        <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 8, paddingHorizontal: 12, paddingTop: 10, paddingBottom: Math.max(12, insets.bottom), borderTopWidth: 2, borderColor: C.ink, backgroundColor: C.white }}>
+          <TextInput
+            value={text}
+            onChangeText={setText}
+            placeholder="Message"
+            placeholderTextColor={C.tabMute}
+            multiline
+            maxLength={2000}
+            style={{ flex: 1, maxHeight: 120, minHeight: 42, borderWidth: 2, borderColor: C.ink, borderRadius: 21, paddingHorizontal: 14, paddingTop: 10, paddingBottom: 10, fontFamily: font(500), fontSize: 16, color: C.ink }}
+          />
+          <Chunky depth={3} radius={21} height={42} bg={C.g} onPress={send} faceStyle={{ paddingHorizontal: 16 }}>
+            <Txt w={800}>Send</Txt>
+          </Chunky>
+        </View>
+      )}
+    </KeyboardAvoidingView>
+  );
+}

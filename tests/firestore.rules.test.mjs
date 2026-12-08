@@ -1,0 +1,55 @@
+// Firestore security rules tests. Run from a scratch folder with the emulator:
+//   npm i firebase-tools @firebase/rules-unit-testing firebase@12
+//   npx firebase emulators:exec --only firestore --project gg-test "node firestore.rules.test.mjs path/to/firestore.rules"
+import { initializeTestEnvironment, assertSucceeds, assertFails } from '@firebase/rules-unit-testing';
+import fs from 'node:fs';
+import firebase from 'firebase/compat/app';
+const FV = firebase.firestore.FieldValue;
+const env = await initializeTestEnvironment({ projectId: 'gg-test', firestore: { rules: fs.readFileSync(process.argv[2], 'utf8'), host: '127.0.0.1', port: 8080 } });
+const db = (u) => env.authenticatedContext(u).firestore();
+const anon = env.unauthenticatedContext().firestore();
+let pass = 0, fail = 0;
+const t = async (name, p) => { try { await p; pass++; console.log('ok  ', name); } catch (e) { fail++; console.log('FAIL', name, e.message); } };
+const prof = (u) => ({ displayName: u, username: u, usernameLower: u, metro: 'LA', sports: [], color: '#fff', bio: '' });
+const claim = (u, name = u) => { const d = db(u); const b = d.batch(); b.set(d.doc(`usernames/${name}`), { uid: u }); b.set(d.doc(`users/${u}`), { ...prof(u), username: name, usernameLower: name }); return b.commit(); };
+
+await t('alice sets up profile', assertSucceeds(claim('alice')));
+await t('bob sets up profile', assertSucceeds(claim('bob')));
+await t('carol sets up profile', assertSucceeds(claim('carol')));
+await t('bob cannot take @alice', assertFails(claim('bob', 'alice')));
+await t('signed-out cannot read profiles', assertFails(anon.doc('users/alice').get()));
+await t('bob cannot edit alice', assertFails(db('bob').doc('users/alice').set(prof('x'))));
+await t('search by username', assertSucceeds(db('bob').collection('users').where('usernameLower', '>=', 'al').where('usernameLower', '<=', 'al').get()));
+
+const fr = { members: ['alice', 'bob'], requester: 'alice', status: 'pending', people: { alice: {}, bob: {} } };
+await t('read missing friendship', assertSucceeds(db('alice').doc('friendships/alice_bob').get()));
+await t('alice cannot fake bob request', assertFails(db('alice').doc('friendships/alice_bob').set({ ...fr, requester: 'bob' })));
+await t('alice cannot create accepted', assertFails(db('alice').doc('friendships/alice_bob').set({ ...fr, status: 'accepted' })));
+await t('alice sends request', assertSucceeds(db('alice').doc('friendships/alice_bob').set(fr)));
+await t('alice cannot accept own', assertFails(db('alice').doc('friendships/alice_bob').update({ status: 'accepted' })));
+await t('carol cannot read', assertFails(db('carol').doc('friendships/alice_bob').get()));
+await t('bob accepts', assertSucceeds(db('bob').doc('friendships/alice_bob').update({ status: 'accepted' })));
+await t('bob lists friendships', assertSucceeds(db('bob').collection('friendships').where('members', 'array-contains', 'bob').get()));
+await t('bob updates own people entry', assertSucceeds(db('bob').doc('friendships/alice_bob').update({ 'people.bob': { name: 'B' } })));
+await t('bob cannot rewrite alice entry', assertFails(db('bob').doc('friendships/alice_bob').update({ 'people.alice': { name: 'x' } })));
+
+const g = { title: 'Thu hoops', sport: 'Basketball', place: 'Venice', schedule: 'Thu', createdBy: 'alice', members: ['alice', 'bob'], people: {}, lastMessage: '' };
+await t('alice creates group', assertSucceeds(db('alice').doc('groups/g1').set(g)));
+await t('bob lists groups', assertSucceeds(db('bob').collection('groups').where('members', 'array-contains', 'bob').get()));
+await t('carol cannot read group', assertFails(db('carol').doc('groups/g1').get()));
+await t('bob sends message', assertSucceeds(db('bob').collection('groups/g1/messages').add({ uid: 'bob', name: 'bob', text: 'in', createdAt: FV.serverTimestamp() })));
+await t('bob cannot spoof alice', assertFails(db('bob').collection('groups/g1/messages').add({ uid: 'alice', name: 'a', text: 'x' })));
+await t('carol cannot post', assertFails(db('carol').collection('groups/g1/messages').add({ uid: 'carol', name: 'c', text: 'x' })));
+await t('carol cannot read messages', assertFails(db('carol').collection('groups/g1/messages').get()));
+await t('alice reads messages', assertSucceeds(db('alice').collection('groups/g1/messages').orderBy('createdAt').get()));
+await t('bob updates lastMessage', assertSucceeds(db('bob').doc('groups/g1').update({ lastMessage: 'bob: in', lastAt: FV.serverTimestamp() })));
+await t('bob cannot rename', assertFails(db('bob').doc('groups/g1').update({ title: 'x' })));
+await t('alice adds carol', assertSucceeds(db('alice').doc('groups/g1').update({ members: FV.arrayUnion('carol'), 'people.carol': { name: 'c' } })));
+await t('carol now posts', assertSucceeds(db('carol').collection('groups/g1/messages').add({ uid: 'carol', name: 'c', text: 'hi' })));
+await t('carol leaves', assertSucceeds(db('carol').doc('groups/g1').update({ members: FV.arrayRemove('carol'), 'people.carol': FV.delete() })));
+await t('bob unfriends', assertSucceeds(db('bob').doc('friendships/alice_bob').delete()));
+const d = db('carol'); const b = d.batch(); b.delete(d.doc('users/carol')); b.delete(d.doc('usernames/carol'));
+await t('carol deletes account data', assertSucceeds(b.commit()));
+console.log(`\n${pass} passed, ${fail} failed`);
+await env.cleanup();
+process.exit(fail ? 1 : 0);
