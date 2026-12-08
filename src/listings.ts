@@ -5,7 +5,7 @@ import { dayLabel, parts, shortDate, WEEK } from './when';
 const TZ: Partial<Record<MetroKey, string>> = { ATX: 'America/Chicago', CHI: 'America/Chicago', MIA: 'America/New_York' };
 const tzOf = (m: MetroKey) => TZ[m] ?? 'America/Los_Angeles';
 
-// Real games and leagues around LA, Austin and Miami, picked by hand from public listings (Volo Sports, Meetup).
+// Real games and leagues around LA, Claremont, Austin and Miami, picked by hand from public listings (Volo Sports, Meetup).
 // Players sign up on the organizer's own site: the Join button opens `url`.
 // Times carry their city's UTC offset. Checked 2026-12-08; listings drop off on their own once they're over.
 type Listing = {
@@ -84,6 +84,23 @@ export const LISTINGS: Listing[] = [
   { id: 'volo-mia-pb-1217', m: 'MIA', sport: 'Pickleball', title: 'Pickleball Pickup', place: 'Regency Padel, Coral Gables', lat: 25.782, lng: -80.263, start: '2026-12-17T19:00:00-05:00', level: 'All levels', price: '$5', source: 'Volo', url: VOLO_PICKUP + 'c40835c3-394a-4823-b753-d1679b41e3a8', have: 0, cap: 12 },
   // Runs most nights (Sun–Fri); listed for Tue, Thu and Sun to keep the list short.
   ...[8, 10, 12].map((d) => ({ id: `mu-mia-somi-${d}`, m: 'MIA' as MetroKey, sport: 'Soccer' as Sport, title: '5v5 Pickup Soccer', place: 'SomiSoccer at Elks Lodge, South Miami', lat: 25.7016, lng: -80.2963, start: `2026-12-${String(d + (d === 12 ? 1 : 0)).padStart(2, '0')}T21:00:00-05:00`, weekly: true, level: 'All levels · turf shoes', price: '$10', source: 'Meetup', url: 'https://www.meetup.com/meetup-group-himpvfnq/events/317492022/' })),
+  // More LA pickups (Meetup)
+  { id: 'mu-pezo-ktown-sat', sport: 'Soccer', title: 'Coed Pickup Soccer', place: 'Koreatown', lat: 34.0597, lng: -118.3009, start: '2026-12-12T17:20:00-08:00', weekly: true, level: 'All levels', price: '$12', source: 'Meetup', url: 'https://www.meetup.com/pezo-pickup-soccer-central-losangeles/events/317545496/', cap: 20 },
+  { id: 'mu-pezo-torrance-thu', sport: 'Soccer', title: 'Coed Pickup Soccer', place: 'Torrance', lat: 33.8359, lng: -118.3406, start: '2026-12-10T19:50:00-08:00', weekly: true, level: 'All levels', price: '$10', source: 'Meetup', url: 'https://www.meetup.com/south-bay-co-ed-pickup-soccer-pezo/events/317523149/', cap: 18 },
+  { id: 'mu-noho-vb-1210', sport: 'Volleyball', title: 'Thursday Grass Volleyball', place: 'Griffith-Riverside Park, Los Feliz', lat: 34.1167, lng: -118.2703, start: '2026-12-10T16:00:00-08:00', level: 'All levels', price: 'Free', source: 'Meetup', url: 'https://www.meetup.com/nohovolleyball/events/317728128/' },
+  { id: 'mu-sorrento-bvb-1212', sport: 'Volleyball', title: 'Saturday Beach Volleyball', place: 'Sorrento Beach, Santa Monica', lat: 34.0215, lng: -118.5106, start: '2026-12-12T08:00:00-08:00', level: 'Intermediate', price: 'Free', source: 'Meetup', url: 'https://www.meetup.com/saturday-santa-monica-sorrento-beach-volleyball/events/317271479/' },
+  { id: 'mu-redondo-bvb-1213', sport: 'Volleyball', title: 'Beach Volleyball for Beginners', place: 'Avenue H, Redondo Beach', lat: 33.8203, lng: -118.3905, start: '2026-12-13T13:00:00-08:00', level: 'Beginner–intermediate', price: '$5 no-flake deposit', source: 'Meetup', url: 'https://www.meetup.com/ave-g-redondo-beach-volleyball/events/317557671/', cap: 16 },
+  { id: 'mu-mb-bvb-fri', sport: 'Volleyball', title: 'Friday Morning Beach Volleyball', place: '4th St Courts, Manhattan Beach', lat: 33.8793, lng: -118.4091, start: '2026-12-11T09:00:00-08:00', weekly: true, until: '2027-01-01T23:59:00-08:00', level: 'Intermediate+', price: 'Free', source: 'Meetup', url: 'https://www.meetup.com/beachvolleyball-fridaymornings-manhattanbeach/events/317527727/' },
+
+  // Near Claremont (Inland Empire)
+  { id: 'mu-rc-vb-tue', m: 'CLA', sport: 'Volleyball', title: 'Coed Pickup Volleyball', place: 'Rancho Cucamonga', lat: 34.1041, lng: -117.5669, start: '2026-12-08T19:00:00-08:00', weekly: true, level: 'All levels', price: 'See Meetup', source: 'Meetup', url: 'https://www.meetup.com/co-ed-outdoor-volleyball-group/events/317632145/', cap: 10 },
+  { id: 'mu-rc-vb-thu', m: 'CLA', sport: 'Volleyball', title: 'Coed Pickup Volleyball', place: 'Rancho Cucamonga', lat: 34.1041, lng: -117.5669, start: '2026-12-10T19:00:00-08:00', weekly: true, level: 'All levels', price: 'See Meetup', source: 'Meetup', url: 'https://www.meetup.com/co-ed-outdoor-volleyball-group/events/317703563/', cap: 6 },
+  { id: 'mu-fontana-soc-sat', m: 'CLA', sport: 'Soccer', title: 'Saturday Coed Soccer', place: 'Rosena Park East, Fontana', lat: 34.1441, lng: -117.4712, start: '2026-12-12T07:15:00-08:00', weekly: true, level: 'Beginners & up', price: 'Free', source: 'Meetup', url: 'https://www.meetup.com/fontanasoccer/events/317539860/' },
+
+  // More Miami and Austin
+  { id: 'mu-mia-ksp-wed', m: 'MIA', sport: 'Soccer', title: 'Coed 7v7 Soccer', place: 'Kendall Soccer Park', lat: 25.6922, lng: -80.4018, start: '2026-12-09T20:00:00-05:00', weekly: true, until: '2026-12-30T23:59:00-05:00', level: 'All levels', price: '$15.50', source: 'Meetup', url: 'https://www.meetup.com/miami-international-coed-soccer-meetup/events/316949738/' },
+  { id: 'mu-mia-musclebeach-1212', m: 'MIA', sport: 'Volleyball', title: 'Beach Volleyball, Beginner Friendly', place: 'Muscle Beach, South Beach', lat: 25.7792, lng: -80.1314, start: '2026-12-12T09:10:00-05:00', level: 'Beginners welcome', price: 'Free', source: 'Meetup', url: 'https://www.meetup.com/miami-beach-beach-volleyball-beginner-friendly/events/317633913/' },
+  { id: 'mu-atx-pickleland-1211', m: 'ATX', sport: 'Pickleball', title: 'Afrobeats Pickleball Night', place: 'Pickleland, Pflugerville', lat: 30.4905, lng: -97.5545, start: '2026-12-11T20:00:00-06:00', level: 'All levels', price: '$15', source: 'Meetup', url: 'https://www.meetup.com/north-austin-pickleball-community-at-pickleland/events/317537529/' },
 ];
 
 // Listings still worth showing at `now`, as games, soonest first.

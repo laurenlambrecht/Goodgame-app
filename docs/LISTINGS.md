@@ -14,4 +14,4 @@ To refresh: check the organizer pages, edit `LISTINGS`, and ship with an EAS upd
 Players hosting their own games on GoodGame will replace most of this list over time.
 
 Each listing's `start` carries its city's UTC offset (e.g. `-06:00` for Austin), and the app shows times in that
-city's zone. Set `m` for listings outside LA. Claremont has no public listings yet; games hosted there fill it.
+city's zone. Set `m` for listings outside LA. Claremont's listings are the nearest public pickups (Rancho Cucamonga, Fontana); games hosted there fill it.
