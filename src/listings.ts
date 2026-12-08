@@ -1,4 +1,7 @@
 import { Game, Sport } from './data';
+import { dayLabel, parts, shortDate, WEEK } from './when';
+
+const LA = 'America/Los_Angeles';
 
 // Real games and leagues around LA, picked by hand from public listings (Volo Sports, Meetup).
 // Players sign up on the organizer's own site: the Join button opens `url`.
@@ -64,63 +67,6 @@ export const LISTINGS: Listing[] = [
   { id: 'volo-lg-bvb-pier-mon', sport: 'Volleyball', title: 'Beach Volleyball League · 8 wks', place: 'Pier Courts, Santa Monica', lat: 34.0088, lng: -118.4975, start: '2027-01-25T19:00:00-08:00', closes: '2027-01-21T23:59:00-08:00', level: 'All levels · 4v4', price: '$95/player', source: 'Volo', url: VOLO_LEAGUE + '5f92da43-c998-486b-aa21-65933b94bcda' },
 ];
 
-const DAY = 86400000;
-const WEEK = 7 * DAY;
-const MO = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
-
-// Pacific wall-clock parts of a moment. Listings are LA-only, so a fixed zone keeps labels right
-// whatever zone the phone is in.
-function pacific(t: number) {
-  let p: Intl.DateTimeFormatPart[];
-  try {
-    p = new Intl.DateTimeFormat('en-US', {
-    timeZone: 'America/Los_Angeles',
-    year: 'numeric',
-    month: 'numeric',
-    day: 'numeric',
-    weekday: 'short',
-    hour: 'numeric',
-    minute: '2-digit',
-    hour12: true,
-  }).formatToParts(new Date(t));
-  } catch {
-    // No time zone support: fall back to the phone's own zone.
-    const d = new Date(t);
-    const h = d.getHours();
-    p = [
-      { type: 'year', value: String(d.getFullYear()) },
-      { type: 'month', value: String(d.getMonth() + 1) },
-      { type: 'day', value: String(d.getDate()) },
-      { type: 'weekday', value: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][d.getDay()] },
-      { type: 'hour', value: String(h % 12 || 12) },
-      { type: 'minute', value: String(d.getMinutes()).padStart(2, '0') },
-      { type: 'dayPeriod', value: h < 12 ? 'AM' : 'PM' },
-    ];
-  }
-  const v = (k: string) => p.find((x) => x.type === k)?.value ?? '';
-  return {
-    ymd: Date.UTC(+v('year'), +v('month') - 1, +v('day')),
-    month: +v('month') - 1,
-    day: +v('day'),
-    weekday: v('weekday').slice(0, 3).toUpperCase(),
-    time: `${v('hour')}${v('minute') === '00' ? '' : ':' + v('minute')}${v('dayPeriod')}`,
-  };
-}
-
-function short(t: number) {
-  const a = pacific(t);
-  return `${MO[a.month][0]}${MO[a.month].slice(1).toLowerCase()} ${a.day}`;
-}
-
-function dayLabel(t: number, now: number) {
-  const a = pacific(t);
-  const days = Math.round((a.ymd - pacific(now).ymd) / DAY);
-  if (days === 0) return 'TODAY';
-  if (days === 1) return 'TMRW';
-  if (days < 7) return a.weekday;
-  return `${MO[a.month]} ${a.day}`;
-}
-
 // Listings still worth showing at `now`, as games, soonest first.
 export function realGames(now = Date.now()): Game[] {
   const out: (Game & { at: number })[] = [];
@@ -143,9 +89,9 @@ export function realGames(now = Date.now()): Game[] {
       m: 'LA',
       lat: l.lat,
       lng: l.lng,
-      day: dayLabel(at, now),
-      time: pacific(at).time,
-      level: l.closes ? `${l.level} · sign up by ${short(Date.parse(l.closes))}` : l.level,
+      day: dayLabel(at, now, LA),
+      time: parts(at, LA).time,
+      level: l.closes ? `${l.level} · sign up by ${shortDate(Date.parse(l.closes), LA)}` : l.level,
       have: l.have ?? 0,
       cap: l.cap ?? 0,
       url: l.url,

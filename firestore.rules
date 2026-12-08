@@ -1,6 +1,6 @@
 rules_version = '2';
 
-// Security rules for GoodGame profiles, friends and game chats.
+// Security rules for GoodGame profiles, friends, game chats and hosted games.
 // Publish: Firebase console > Firestore Database > Rules (paste this file), or `firebase deploy --only firestore:rules`.
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -78,6 +78,63 @@ service cloud.firestore {
           && request.resource.data.text.size() <= 2000;
         allow delete: if signedIn() && resource.data.uid == me();
       }
+    }
+
+    // Games players host. Anyone signed in can see them and join or leave; only the host edits or cancels.
+    match /games/{gid} {
+      function g() { return request.resource.data; }
+      function validGame() {
+        return g().title is string && g().title.size() > 0 && g().title.size() <= 40
+          && g().sport in ['Basketball', 'Soccer', 'Volleyball', 'Pickleball']
+          && g().place is string && g().place.size() > 0 && g().place.size() <= 60
+          && g().notes is string && g().notes.size() <= 300
+          && g().level is string && g().level.size() <= 30
+          && g().price is string && g().price.size() <= 20
+          && g().m is string && g().m.size() <= 5
+          && g().lat is number && g().lat >= -90 && g().lat <= 90
+          && g().lng is number && g().lng >= -180 && g().lng <= 180
+          && g().cap is int && g().cap >= 2 && g().cap <= 40
+          && g().start is timestamp && g().start < request.time + duration.value(60, 'd')
+          && g().status in ['open', 'cancelled']
+          && g().hostName is string && g().hostName.size() <= 40
+          && g().players.size() <= g().cap
+          && g().host in g().players;
+      }
+      // Who joined or left in this write.
+      function changedPlayers() {
+        return g().players.toSet().difference(resource.data.players.toSet())
+          .union(resource.data.players.toSet().difference(g().players.toSet()));
+      }
+
+      allow read: if signedIn();
+      allow create: if signedIn()
+        && g().host == me()
+        && g().players == [me()]
+        && g().status == 'open'
+        && g().start > request.time
+        && validGame();
+      allow update: if signedIn() && validGame() && (
+        // The host edits details or cancels, but can't change the roster.
+        (me() == resource.data.host
+          && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['host', 'players', 'people', 'createdAt']))
+        // A player joins or leaves an open game: only their own spot and their own name card.
+        || (resource.data.status == 'open'
+          && changedOnly(['players', 'people'])
+          && changedPlayers().hasOnly([me()])
+          && me() != resource.data.host
+          && ownPeopleOnly())
+      );
+      allow delete: if signedIn() && me() == resource.data.host;
+    }
+
+    // Reports about hosted games. Players can file one; only the Firebase console can read them.
+    match /reports/{rid} {
+      allow create: if signedIn()
+        && request.resource.data.by == me()
+        && request.resource.data.gameId is string
+        && request.resource.data.reason is string
+        && request.resource.data.reason.size() > 0
+        && request.resource.data.reason.size() <= 300;
     }
   }
 }

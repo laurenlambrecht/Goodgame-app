@@ -105,9 +105,14 @@ export function PlayScreen() {
 
       <View style={{ paddingTop: 26, paddingHorizontal: 22, paddingBottom: 12, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' }}>
         <Txt w={800} size={19}>Runs near you</Txt>
-        <Pressable onPress={() => act.setTab('maps')} style={{ borderBottomWidth: 2, borderColor: C.g }}>
-          <Txt w={700} size={14}>See map</Txt>
-        </Pressable>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+          <Pressable onPress={() => act.setTab('maps')} style={{ borderBottomWidth: 2, borderColor: C.g }}>
+            <Txt w={700} size={14}>See map</Txt>
+          </Pressable>
+          <Chunky depth={3} radius={999} height={34} bg={C.g} onPress={act.openHost} faceStyle={{ paddingHorizontal: 12 }}>
+            <Txt w={800} size={14}>＋ Host</Txt>
+          </Chunky>
+        </View>
       </View>
 
       {inArea.length ? <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingHorizontal: 22, paddingBottom: 14 }}>
@@ -141,7 +146,7 @@ export function PlayScreen() {
           <View style={{ backgroundColor: C.white, borderWidth: 2, borderColor: C.ink, borderStyle: 'dashed', borderRadius: 18, padding: 18, gap: 4 }}>
             <Txt w={700} size={16}>No runs near you yet</Txt>
             <Txt size={14} color={C.mute}>
-              {"Games in your area will show up here. We list real pickups and leagues around LA for now, with more cities coming. Want to look around first? Turn on Demo mode in Profile to see sample games."}
+              {"Games in your area will show up here. Tap ＋ Host to post your own game, or turn on Demo mode in Profile to see sample games."}
             </Txt>
           </View>
         )}

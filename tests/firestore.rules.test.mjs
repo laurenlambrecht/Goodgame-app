@@ -48,6 +48,37 @@ await t('alice adds carol', assertSucceeds(db('alice').doc('groups/g1').update({
 await t('carol now posts', assertSucceeds(db('carol').collection('groups/g1/messages').add({ uid: 'carol', name: 'c', text: 'hi' })));
 await t('carol leaves', assertSucceeds(db('carol').doc('groups/g1').update({ members: FV.arrayRemove('carol'), 'people.carol': FV.delete() })));
 await t('bob unfriends', assertSucceeds(db('bob').doc('friendships/alice_bob').delete()));
+// Hosted games
+const TS = firebase.firestore.Timestamp;
+const soon = () => TS.fromMillis(Date.now() + 86400000);
+const game = (host, extra = {}) => ({ title: 'Fri 5v5', sport: 'Basketball', place: 'Rec center', notes: '', level: 'All levels', price: '', m: 'LA', lat: 34, lng: -118.4,
+  start: soon(), cap: 3, host, hostName: host, players: [host], people: { [host]: { name: host } }, status: 'open', createdAt: FV.serverTimestamp(), ...extra });
+await t('alice hosts a game', assertSucceeds(db('alice').doc('games/h1').set(game('alice'))));
+await t('signed-out cannot read games', assertFails(anon.doc('games/h1').get()));
+await t('bob lists upcoming games', assertSucceeds(db('bob').collection('games').where('start', '>=', TS.now()).orderBy('start').get()));
+await t('bob cannot host as alice', assertFails(db('bob').doc('games/h2').set(game('alice'))));
+await t('cannot host in the past', assertFails(db('alice').doc('games/h2').set(game('alice', { start: TS.fromMillis(Date.now() - 60000) }))));
+await t('cannot host 90 days out', assertFails(db('alice').doc('games/h2').set(game('alice', { start: TS.fromMillis(Date.now() + 90 * 86400000) }))));
+await t('cannot host with a roster', assertFails(db('alice').doc('games/h2').set(game('alice', { players: ['alice', 'bob'] }))));
+await t('cannot host 100 players', assertFails(db('alice').doc('games/h2').set(game('alice', { cap: 100 }))));
+await t('bob joins', assertSucceeds(db('bob').doc('games/h1').update({ players: FV.arrayUnion('bob'), 'people.bob': { name: 'b' } })));
+await t('bob cannot add carol', assertFails(db('bob').doc('games/h1').update({ players: FV.arrayUnion('carol') })));
+await t('bob cannot rename', assertFails(db('bob').doc('games/h1').update({ title: 'x' })));
+await t('bob cannot kick alice', assertFails(db('bob').doc('games/h1').update({ players: FV.arrayRemove('alice') })));
+await claim('dave'); await claim('erin');
+await t('dave joins (3/3)', assertSucceeds(db('dave').doc('games/h1').update({ players: FV.arrayUnion('dave'), 'people.dave': { name: 'd' } })));
+await t('erin cannot join a full game', assertFails(db('erin').doc('games/h1').update({ players: FV.arrayUnion('erin'), 'people.erin': { name: 'e' } })));
+await t('dave leaves', assertSucceeds(db('dave').doc('games/h1').update({ players: FV.arrayRemove('dave'), 'people.dave': FV.delete() })));
+await t('alice edits the notes', assertSucceeds(db('alice').doc('games/h1').update({ notes: 'Bring a dark shirt' })));
+await t('alice cannot kick bob', assertFails(db('alice').doc('games/h1').update({ players: ['alice'] })));
+await t('alice cancels', assertSucceeds(db('alice').doc('games/h1').update({ status: 'cancelled' })));
+await t('erin cannot join a cancelled game', assertFails(db('erin').doc('games/h1').update({ players: FV.arrayUnion('erin'), 'people.erin': { name: 'e' } })));
+await t('bob cannot delete', assertFails(db('bob').doc('games/h1').delete()));
+await t('bob reports a game', assertSucceeds(db('bob').collection('reports').add({ gameId: 'h1', by: 'bob', reason: 'spam' })));
+await t('bob cannot report as alice', assertFails(db('bob').collection('reports').add({ gameId: 'h1', by: 'alice', reason: 'x' })));
+await t('bob cannot read reports', assertFails(db('bob').collection('reports').get()));
+await t('alice deletes her game', assertSucceeds(db('alice').doc('games/h1').delete()));
+
 const d = db('carol'); const b = d.batch(); b.delete(d.doc('users/carol')); b.delete(d.doc('usernames/carol'));
 await t('carol deletes account data', assertSucceeds(b.commit()));
 console.log(`\n${pass} passed, ${fail} failed`);
