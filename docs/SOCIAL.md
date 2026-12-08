@@ -40,4 +40,20 @@ App flow: sign up › set up profile (step 2) › app. Profile › Edit changes 
 
 ## Testing the rules
 
-`tests/firestore.rules.test.mjs` checks 32 allow/deny cases against the Firestore emulator (see the comment at its top for how to run it).
+`tests/firestore.rules.test.mjs` checks 56 allow/deny cases against the Firestore emulator (see the comment at its top for how to run it).
+
+## Hosted games
+
+Players tap **＋ Host** on Play to post a one-off game: name, sport, a pin on the map, day and start time, level,
+player cap (2–40), and optional cost and notes. It's saved to `games/{id}` and shows up for every signed-in player
+on the map and in the list, next to the real listings from `src/listings.ts`.
+
+- **Join / leave** happen in the app. The rules let a player add or remove only themselves, and never past the cap.
+- **The host** sees "Hosting" on their game and can cancel it (status `cancelled`, so it drops off for everyone).
+  The host can't remove players.
+- **Limits**: games must start in the future and within 60 days. Hosted games show until two hours after they start.
+- **Reports**: "Report this game" on a game's card writes to `reports/`. Only you can read those, in the Firebase
+  console. To take a game down, delete it there.
+- After changing `firestore.rules`, publish it again (Firebase console > Firestore Database > Rules).
+
+Not built yet: a per-player daily limit on hosting, recurring games, and an automatic group chat for each game.

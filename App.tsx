@@ -10,23 +10,40 @@ import { JetBrainsMono_400Regular, JetBrainsMono_600SemiBold, JetBrainsMono_700B
 import { useFonts } from 'expo-font';
 import { StatusBar } from 'expo-status-bar';
 import { ReactNode, useEffect, useMemo, useRef, useState } from 'react';
-import { Animated, Pressable, StyleSheet, View } from 'react-native';
+import { Animated, Modal, Pressable, StyleSheet, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { Sheet } from './src/components/Sheet';
 import { B, BigBtn, BtnRow, H3, Kv, P } from './src/components/SheetParts';
 import { Tab, TabBar } from './src/components/TabBar';
 import { Toast } from './src/components/Toast';
 import { Eyebrow, Txt } from './src/components/Txt';
-import { AREA, METRO, MetroKey, REGIONS } from './src/data';
+import { AREA, Game, METRO, MetroKey, REGIONS } from './src/data';
 import { loadDemo, saveDemo, seed } from './src/demo';
 import { MapHandle, MapScreen } from './src/screens/MapScreen';
 import { PlayScreen } from './src/screens/PlayScreen';
 import { CrewScreen } from './src/screens/CrewScreen';
+import { HostGameScreen } from './src/screens/HostGameScreen';
 import { ProfileScreen } from './src/screens/ProfileScreen';
 import { AuthGate } from './src/social/AuthGate';
-import { SocialProvider } from './src/social/SocialProvider';
+import { friendlyError } from './src/social/api';
+import { cancelHosted, HostedGame, hostedId, joinHosted, leaveHosted, reportHosted, toGame, watchHostedGames } from './src/social/games';
+import { SocialProvider, useSocial } from './src/social/SocialProvider';
+import { Profile } from './src/social/types';
 import { Actions, AppState, Ctx } from './src/store';
 import { C } from './src/theme';
+
+// Keeps the app's list of hosted games and the signed-in profile up to date.
+function HostedFeed({ onGames, onProfile }: { onGames: (g: HostedGame[]) => void; onProfile: (p: Profile | null) => void }) {
+  const { user, profile } = useSocial();
+  const uid = user?.uid;
+  useEffect(() => onProfile(profile), [profile, onProfile]);
+  useEffect(() => {
+    onGames([]);
+    if (!uid) return;
+    return watchHostedGames(onGames);
+  }, [uid, onGames]);
+  return null;
+}
 
 function Screen({ on, children }: { on: boolean; children: ReactNode }) {
   const a = useRef(new Animated.Value(on ? 1 : 0)).current;
@@ -59,11 +76,14 @@ export default function App() {
   const [tab, setTabState] = useState<Tab>('play');
   const [demo, setDemoState] = useState(loadDemo);
   const [init] = useState(() => seed(demo));
-  const [games, setGames] = useState(init.games);
+  const [localGames, setGames] = useState(init.games);
+  const [hostedRaw, setHosted] = useState<HostedGame[]>([]);
+  const [profile, setProfile] = useState<Profile | null>(null);
+  const [hosting, setHosting] = useState(false);
   const [score, setScore] = useState(init.score);
   const [displayScore, setDisplayScore] = useState(init.score);
   const [checked, setChecked] = useState(false);
-  const [joined, setJoined] = useState(init.joined);
+  const [localJoined, setJoined] = useState(init.joined);
   const [nextId, setNextId] = useState(init.nextId);
   const [metro, setMetro] = useState<MetroKey>('LA');
   const [filter, setFilter] = useState('All');
@@ -73,6 +93,15 @@ export default function App() {
   const [toastMsg, setToastMsg] = useState({ msg: '', nonce: 0 });
   const [bump, setBump] = useState(0);
   const mapRef = useRef<MapHandle>(null);
+
+  // Hosted games sit alongside listings and demo games; the ones I'm playing in count as joined.
+  const hostedGames = useMemo(() => hostedRaw.map((h) => toGame(h)), [hostedRaw]);
+  const games = useMemo(() => [...localGames, ...hostedGames], [localGames, hostedGames]);
+  const joined = useMemo(() => {
+    const j = new Set(localJoined);
+    if (profile) hostedGames.forEach((g) => g.hosted?.players.includes(profile.uid) && j.add(g.id));
+    return j;
+  }, [localJoined, hostedGames, profile]);
 
   const s: AppState = { tab, games, score, displayScore, checked, joined, metro, filter, hist, gamesPlayed, nextId, demo };
   const close = () => setSheet(null);
@@ -91,6 +120,78 @@ export default function App() {
       if (k < 1) requestAnimationFrame(step);
     };
     requestAnimationFrame(step);
+  };
+
+  const hostedSheetTop = (g: Game) => (
+    <>
+      <Eyebrow color={C.gd}>{g.day} · {g.time} · {g.place}</Eyebrow>
+      <H3>{g.title}</H3>
+      <Kv
+        rows={[
+          ['Host', g.hosted?.hostName ?? ''],
+          ['Spots left', String(g.cap - g.have)],
+          ['Level', g.level],
+          ...(g.price ? ([['Cost', g.price]] as [string, string][]) : []),
+        ]}
+      />
+      {g.hosted?.notes ? <P>{g.hosted.notes}</P> : null}
+    </>
+  );
+
+  const run = async (job: Promise<unknown>, done: string) => {
+    try {
+      await job;
+      close();
+      toast(done);
+    } catch (e) {
+      toast(friendlyError(e));
+    }
+  };
+
+  const openHostedJoin = (g: Game) => {
+    if (!profile) return toast('Sign in to join');
+    const full = g.have >= g.cap;
+    setSheet(
+      <>
+        {hostedSheetTop(g)}
+        <BtnRow>
+          <BigBtn
+            label={full ? 'Game is full' : 'Join game'}
+            bg={full ? C.white : C.g}
+            onPress={() => (full ? close() : run(joinHosted(hostedId(g.id), profile), `You're in for ${g.title}`))}
+          />
+          <BigBtn label="Not now" grow={false} onPress={close} />
+        </BtnRow>
+        <Pressable
+          onPress={() => run(reportHosted(hostedId(g.id), profile.uid, 'Reported from the game card'), 'Thanks. We’ll take a look.')}
+          hitSlop={8}
+          style={{ alignSelf: 'center' }}
+        >
+          <Txt size={13} color={C.mute}>Report this game</Txt>
+        </Pressable>
+      </>,
+    );
+  };
+
+  const openHostedLeave = (g: Game) => {
+    if (!profile) return;
+    const mine = g.hosted?.host === profile.uid;
+    setSheet(
+      <>
+        {hostedSheetTop(g)}
+        <P>{mine ? 'You’re hosting this game. Cancelling takes it off the map for everyone who joined.' : 'Leaving frees your spot for someone else.'}</P>
+        <BtnRow>
+          <BigBtn
+            label={mine ? 'Cancel game' : 'Leave game'}
+            bg={C.danger}
+            onPress={() =>
+              run(mine ? cancelHosted(hostedId(g.id)) : leaveHosted(hostedId(g.id), profile.uid), mine ? 'Game cancelled' : 'You left the game')
+            }
+          />
+          <BigBtn label={mine ? 'Keep it' : 'Stay in'} grow={false} onPress={close} />
+        </BtnRow>
+      </>,
+    );
   };
 
   const act: Actions = {
@@ -154,8 +255,13 @@ export default function App() {
         </>,
       );
     },
+    openHost: () => {
+      if (!profile) return toast('Sign in to host a game');
+      setHosting(true);
+    },
     openJoin: (id) => {
       const g = byId(id);
+      if (g.hosted) return openHostedJoin(g);
       setSheet(
         <>
           <Eyebrow color={C.gd}>{g.day} · {g.time} · {g.place}</Eyebrow>
@@ -182,6 +288,7 @@ export default function App() {
     },
     openLeave: (id) => {
       const g = byId(id);
+      if (g.hosted) return openHostedLeave(g);
       if (id === nextId && checked) return toast('Already checked in');
       const soon = id === nextId;
       setSheet(
@@ -244,7 +351,13 @@ export default function App() {
     },
   };
 
-  const ctx = useMemo(() => ({ s, act, bump }), [tab, games, score, displayScore, checked, joined, metro, filter, hist, gamesPlayed, nextId, demo, bump]);
+  const ctx = useMemo(() => ({ s, act, bump }), [tab, games, score, displayScore, checked, joined, metro, filter, hist, gamesPlayed, nextId, demo, bump, profile]);
+
+  // Where the host form's map opens: the middle of the games in your city, else Los Angeles.
+  const here = games.filter((g) => g.m === metro);
+  const center = here.length
+    ? { lat: here.reduce((a, g) => a + g.lat, 0) / here.length, lng: here.reduce((a, g) => a + g.lng, 0) / here.length }
+    : { lat: 34.03, lng: -118.45 };
 
   if (!loaded) return <View style={{ flex: 1, backgroundColor: C.paper }} />;
 
@@ -253,6 +366,7 @@ export default function App() {
       <SocialProvider>
       <Ctx.Provider value={ctx}>
         <StatusBar style="dark" />
+        <HostedFeed onGames={setHosted} onProfile={setProfile} />
         <AuthGate onMetro={setMetro}>
         <View style={{ flex: 1, backgroundColor: C.paper }}>
           <Screen on={tab === 'maps'}>
@@ -270,6 +384,17 @@ export default function App() {
           <TabBar tab={tab} onTab={setTabState} />
           <Sheet content={sheet} onClose={close} />
           <Toast msg={toastMsg.msg} nonce={toastMsg.nonce} />
+          <Modal visible={hosting} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setHosting(false)}>
+            <HostGameScreen
+              metro={metro}
+              center={center}
+              onClose={() => setHosting(false)}
+              onHosted={(t) => {
+                setHosting(false);
+                toast(`${t} is live on the map`);
+              }}
+            />
+          </Modal>
         </View>
         </AuthGate>
       </Ctx.Provider>

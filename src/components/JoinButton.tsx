@@ -1,5 +1,6 @@
 import { Linking } from 'react-native';
 import { Game } from '../data';
+import { useSocial } from '../social/SocialProvider';
 import { C } from '../theme';
 import { Chunky } from './Chunky';
 import { Txt } from './Txt';
@@ -10,6 +11,8 @@ export function openSignup(g: Game) {
 }
 
 export function JoinButton({ g, joined, onJoin, onLeave }: { g: Game; joined: boolean; onJoin: (id: string) => void; onLeave: (id: string) => void }) {
+  const { user } = useSocial();
+  const hosting = !!g.hosted && g.hosted.host === user?.uid;
   if (g.url) {
     return (
       <Chunky
@@ -34,7 +37,7 @@ export function JoinButton({ g, joined, onJoin, onLeave }: { g: Game; joined: bo
       faceStyle={{ paddingHorizontal: 14 }}
     >
       <Txt w={800} size={14} color={joined ? C.g : C.ink}>
-        {joined ? 'In ✓' : 'Join'}
+        {hosting ? 'Hosting' : joined ? 'In ✓' : g.hosted && g.have >= g.cap ? 'Full' : 'Join'}
       </Txt>
     </Chunky>
   );
@@ -42,6 +45,7 @@ export function JoinButton({ g, joined, onJoin, onLeave }: { g: Game; joined: bo
 
 // Short line under a game's title: where, plus price and source for real listings, or the roster.
 export function gameSubtitle(g: Game) {
+  if (g.hosted) return `${g.place} · ${g.have}/${g.cap} · hosted by ${g.hosted.hostName}`;
   if (g.url) return [g.place, g.price, g.cap ? `${g.have}/${g.cap}` : null, `via ${g.source}`].filter(Boolean).join(' · ');
   return `${g.place} · ${g.have}/${g.cap}`;
 }

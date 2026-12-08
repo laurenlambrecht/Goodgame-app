@@ -23,6 +23,8 @@ export type Game = {
   url?: string;
   source?: string;
   price?: string;
+  // Games players host on GoodGame (see src/social/games.ts).
+  hosted?: { host: string; hostName: string; players: string[]; notes: string; start: number };
 };
 
 export const SPORT: Record<Sport, [string, string]> = {

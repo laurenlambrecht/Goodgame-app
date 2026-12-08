@@ -29,6 +29,8 @@ export type Actions = {
   showGame: (id: string) => void;
   toast: (msg: string) => void;
   setDemo: (on: boolean) => void;
+  // Opens the Host a game form.
+  openHost: () => void;
 };
 
 export const Ctx = createContext<{ s: AppState; act: Actions; bump: number } | null>(null);
