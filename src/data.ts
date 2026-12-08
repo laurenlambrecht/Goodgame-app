@@ -17,7 +17,12 @@ export type Game = {
   time: string;
   level: string;
   have: number;
+  // 0 when the organizer doesn't show a roster size.
   cap: number;
+  // Real listings: players sign up on the organizer's page instead of joining in the app.
+  url?: string;
+  source?: string;
+  price?: string;
 };
 
 export const SPORT: Record<Sport, [string, string]> = {

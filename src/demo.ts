@@ -1,5 +1,6 @@
 import Storage from 'expo-sqlite/kv-store';
 import { DEMO_GAMES, Game, Hist } from './data';
+import { realGames } from './listings';
 
 // Demo mode fills the app with the sample games and a sample player so the flows can be tried out.
 // Off by default; the choice is saved on the device.
@@ -33,7 +34,7 @@ export type Seed = {
 export function seed(demo: boolean): Seed {
   return demo
     ? {
-        games: DEMO_GAMES,
+        games: [...DEMO_GAMES, ...realGames()],
         joined: new Set(['venice']),
         nextId: 'venice',
         score: 92,
@@ -41,7 +42,7 @@ export function seed(demo: boolean): Seed {
         gamesPlayed: 38,
       }
     : {
-        games: [],
+        games: realGames(),
         joined: new Set(),
         nextId: null,
         score: 0,
