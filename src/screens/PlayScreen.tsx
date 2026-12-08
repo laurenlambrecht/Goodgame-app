@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Bar } from '../components/Bar';
 import { Chunky } from '../components/Chunky';
 import { GameRow } from '../components/GameRow';
-import { JoinButton } from '../components/JoinButton';
+import { gameSubtitle, JoinButton } from '../components/JoinButton';
 import { Eyebrow, Txt } from '../components/Txt';
 import { METRO } from '../data';
 import { useMe } from '../social/hooks';
@@ -131,7 +131,7 @@ export function PlayScreen() {
             <GameRow
               key={g.id + filter + s.metro}
               g={g}
-              subtitle={`${g.place} · ${g.have}/${g.cap}`}
+              subtitle={gameSubtitle(g)}
               right={<JoinButton g={g} joined={s.joined.has(g.id)} onJoin={act.openJoin} onLeave={act.openLeave} />}
             />
           ))
@@ -141,7 +141,7 @@ export function PlayScreen() {
           <View style={{ backgroundColor: C.white, borderWidth: 2, borderColor: C.ink, borderStyle: 'dashed', borderRadius: 18, padding: 18, gap: 4 }}>
             <Txt w={700} size={16}>No runs near you yet</Txt>
             <Txt size={14} color={C.mute}>
-              {"Games in your area will show up here. Want to look around first? Turn on Demo mode in Profile to see sample games."}
+              {"Games in your area will show up here. We list real pickups and leagues around LA for now, with more cities coming. Want to look around first? Turn on Demo mode in Profile to see sample games."}
             </Txt>
           </View>
         )}

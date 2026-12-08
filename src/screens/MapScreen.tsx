@@ -192,7 +192,7 @@ export function MapScreen({ ref }: { ref?: Ref<MapHandle> }) {
                           shadowRadius: 0,
                         }}
                       >
-                        <Txt mono w={700} size={13} color={isSel ? C.g : C.ink}>{g.cap - g.have}</Txt>
+                        <Txt mono w={700} size={13} color={isSel ? C.g : C.ink}>{g.cap ? g.cap - g.have : '↗'}</Txt>
                       </View>
                     </View>
                   </Marker>
@@ -302,13 +302,21 @@ function MapCard({ g, bottom, onClose }: { g: Game | null; bottom: number; onClo
         </View>
         <View style={{ gap: 2 }}>
           <Txt w={800} size={20}>{live.title}</Txt>
-          <Txt size={14} color={C.mute}>{live.place} · {live.level}</Txt>
+          <Txt size={14} color={C.mute}>{[live.place, live.level, live.url && live.cap ? `${live.price} on ${live.source}` : null].filter(Boolean).join(' · ')}</Txt>
         </View>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-          <View style={{ flex: 1, height: 8, borderRadius: 4, backgroundColor: '#ecebe5', overflow: 'hidden' }}>
-            <View style={{ height: '100%', width: `${(live.have / live.cap) * 100}%`, backgroundColor: C.g }} />
-          </View>
-          <Txt mono w={600} size={13}>{live.cap - live.have} spots left</Txt>
+          {live.cap ? (
+            <>
+              <View style={{ flex: 1, height: 8, borderRadius: 4, backgroundColor: '#ecebe5', overflow: 'hidden' }}>
+                <View style={{ height: '100%', width: `${(live.have / live.cap) * 100}%`, backgroundColor: C.g }} />
+              </View>
+              <Txt mono w={600} size={13}>{live.cap - live.have} spots left</Txt>
+            </>
+          ) : (
+            <Txt size={13} color={C.mute} style={{ flex: 1 }} numberOfLines={2}>
+              {[live.price, `Sign up on ${live.source}`].filter(Boolean).join(' · ')}
+            </Txt>
+          )}
           <JoinButton g={live} joined={s.joined.has(live.id)} onJoin={act.openJoin} onLeave={act.openLeave} />
         </View>
       </View>

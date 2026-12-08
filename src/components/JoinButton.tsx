@@ -1,9 +1,29 @@
+import { Linking } from 'react-native';
 import { Game } from '../data';
 import { C } from '../theme';
 import { Chunky } from './Chunky';
 import { Txt } from './Txt';
 
+// Opens a real listing's sign-up page in the browser.
+export function openSignup(g: Game) {
+  if (g.url) Linking.openURL(g.url).catch(() => {});
+}
+
 export function JoinButton({ g, joined, onJoin, onLeave }: { g: Game; joined: boolean; onJoin: (id: string) => void; onLeave: (id: string) => void }) {
+  if (g.url) {
+    return (
+      <Chunky
+        depth={3}
+        radius={10}
+        height={36}
+        bg={C.white}
+        onPress={() => openSignup(g)}
+        faceStyle={{ paddingHorizontal: 12 }}
+      >
+        <Txt w={800} size={14}>Sign up ↗</Txt>
+      </Chunky>
+    );
+  }
   return (
     <Chunky
       depth={3}
@@ -18,4 +38,10 @@ export function JoinButton({ g, joined, onJoin, onLeave }: { g: Game; joined: bo
       </Txt>
     </Chunky>
   );
+}
+
+// Short line under a game's title: where, plus price and source for real listings, or the roster.
+export function gameSubtitle(g: Game) {
+  if (g.url) return [g.place, g.price, g.cap ? `${g.have}/${g.cap}` : null, `via ${g.source}`].filter(Boolean).join(' · ');
+  return `${g.place} · ${g.have}/${g.cap}`;
 }
