@@ -17,7 +17,7 @@ import { B, BigBtn, BtnRow, H3, Kv, P } from './src/components/SheetParts';
 import { Tab, TabBar } from './src/components/TabBar';
 import { Toast } from './src/components/Toast';
 import { Eyebrow, Txt } from './src/components/Txt';
-import { AREA, Game, METRO, MetroKey, REGIONS } from './src/data';
+import { AREA, CITY_CENTER, Game, METRO, MetroKey, REGIONS } from './src/data';
 import { loadDemo, saveDemo, seed } from './src/demo';
 import { MapHandle, MapScreen } from './src/screens/MapScreen';
 import { PlayScreen } from './src/screens/PlayScreen';
@@ -353,11 +353,11 @@ export default function App() {
 
   const ctx = useMemo(() => ({ s, act, bump }), [tab, games, score, displayScore, checked, joined, metro, filter, hist, gamesPlayed, nextId, demo, bump, profile]);
 
-  // Where the host form's map opens: the middle of the games in your city, else Los Angeles.
+  // Where the host form's map opens: the middle of the games in your city, else the city itself.
   const here = games.filter((g) => g.m === metro);
   const center = here.length
     ? { lat: here.reduce((a, g) => a + g.lat, 0) / here.length, lng: here.reduce((a, g) => a + g.lng, 0) / here.length }
-    : { lat: 34.03, lng: -118.45 };
+    : CITY_CENTER[metro] ?? { lat: 34.03, lng: -118.45 };
 
   if (!loaded) return <View style={{ flex: 1, backgroundColor: C.paper }} />;
 

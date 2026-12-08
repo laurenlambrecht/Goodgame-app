@@ -1,19 +1,23 @@
-import { Game, Sport } from './data';
+import { Game, MetroKey, Sport } from './data';
 import { dayLabel, parts, shortDate, WEEK } from './when';
 
-const LA = 'America/Los_Angeles';
+// Time zone each city's listings are written in.
+const TZ: Partial<Record<MetroKey, string>> = { ATX: 'America/Chicago', CHI: 'America/Chicago', MIA: 'America/New_York' };
+const tzOf = (m: MetroKey) => TZ[m] ?? 'America/Los_Angeles';
 
-// Real games and leagues around LA, picked by hand from public listings (Volo Sports, Meetup).
+// Real games and leagues around LA, Austin and Miami, picked by hand from public listings (Volo Sports, Meetup).
 // Players sign up on the organizer's own site: the Join button opens `url`.
-// Times are Pacific. Checked 2026-12-08; listings drop off on their own once they're over.
+// Times carry their city's UTC offset. Checked 2026-12-08; listings drop off on their own once they're over.
 type Listing = {
   id: string;
+  // City; Los Angeles when left out.
+  m?: MetroKey;
   sport: Sport;
   title: string;
   place: string;
   lat: number;
   lng: number;
-  // First (or only) session, Pacific time.
+  // First (or only) session, with its UTC offset.
   start: string;
   // Repeats every week from `start` until `until` (if given).
   weekly?: boolean;
@@ -65,6 +69,21 @@ export const LISTINGS: Listing[] = [
   { id: 'volo-lg-vb-emr-wed', sport: 'Volleyball', title: 'Indoor Volleyball League · 8 wks', ...EMERSON, start: '2027-01-27T20:00:00-08:00', closes: '2027-01-21T23:59:00-08:00', level: 'All levels · 6v6', price: '$90/player', source: 'Volo', url: VOLO_LEAGUE + '1b313374-97e4-48c1-a90e-454dcb306be2' },
   { id: 'volo-lg-bvb-ov-sat', sport: 'Volleyball', title: 'Beach Volleyball League · 8 wks', place: 'Ocean View Beach, Santa Monica', lat: 34.0035, lng: -118.4893, start: '2027-01-23T13:00:00-08:00', closes: '2027-01-21T23:59:00-08:00', level: 'All levels · 4v4', price: '$95/player', source: 'Volo', url: VOLO_LEAGUE + '5d4370d9-96f7-43c5-a932-6154102feda7' },
   { id: 'volo-lg-bvb-pier-mon', sport: 'Volleyball', title: 'Beach Volleyball League · 8 wks', place: 'Pier Courts, Santa Monica', lat: 34.0088, lng: -118.4975, start: '2027-01-25T19:00:00-08:00', closes: '2027-01-21T23:59:00-08:00', level: 'All levels · 4v4', price: '$95/player', source: 'Volo', url: VOLO_LEAGUE + '5f92da43-c998-486b-aa21-65933b94bcda' },
+  // Austin (Meetup)
+  { id: 'mu-atx-lakeline-sat', m: 'ATX', sport: 'Soccer', title: '11v11 Saturday Pickup', place: 'Lakeline Park, Cedar Park', lat: 30.488, lng: -97.806, start: '2026-12-12T15:00:00-06:00', weekly: true, level: 'All levels', price: '$3', source: 'Meetup', url: 'https://www.meetup.com/north-austin-soccer/events/317245654/' },
+  { id: 'mu-atx-trailhead-thu', m: 'ATX', sport: 'Soccer', title: 'NW Austin Pickup Soccer', place: 'Trailhead Park, Canyon Creek', lat: 30.429, lng: -97.838, start: '2026-12-10T18:30:00-06:00', weekly: true, level: 'All levels', price: 'Free', source: 'Meetup', url: 'https://www.meetup.com/austin-outdoor-soccer-meetup-group/events/317521040/' },
+  { id: 'mu-atx-trailhead-mon', m: 'ATX', sport: 'Soccer', title: 'NW Austin Pickup Soccer', place: 'Trailhead Park, Canyon Creek', lat: 30.429, lng: -97.838, start: '2026-12-14T18:30:00-06:00', weekly: true, level: 'All levels', price: 'Free', source: 'Meetup', url: 'https://www.meetup.com/austin-outdoor-soccer-meetup-group/events/317521040/' },
+  { id: 'mu-atx-scofield-sun', m: 'ATX', sport: 'Volleyball', title: 'Beach Volleyball 101', place: 'Scofield Farms Park, N Austin', lat: 30.433, lng: -97.68, start: '2026-12-13T14:00:00-06:00', weekly: true, until: '2027-01-31T23:59:00-06:00', level: 'Beginners welcome', price: 'Free', source: 'Meetup', url: 'https://www.meetup.com/i-love-austin-but-i-need-some-f-g-friends/events/317556683/' },
+
+  // Miami (Volo pickups and Meetup)
+  { id: 'volo-mia-pb-1209', m: 'MIA', sport: 'Pickleball', title: 'Pickleball Pickup', place: 'Regency Padel, Coral Gables', lat: 25.782, lng: -80.263, start: '2026-12-09T19:00:00-05:00', level: 'All levels', price: '$5', source: 'Volo', url: VOLO_PICKUP + '7daaf2f7-3bfc-4fab-a505-ef1ed666f69e', have: 0, cap: 12 },
+  { id: 'volo-mia-vb-1213', m: 'MIA', sport: 'Volleyball', title: 'Beach Volleyball Pickup', place: 'Flow Beach Courts, Brickell', lat: 25.7678, lng: -80.1965, start: '2026-12-13T10:00:00-05:00', level: 'All levels', price: 'Free', source: 'Volo', url: VOLO_PICKUP + '260709f9-07ae-478d-a3d2-883e803867b0', have: 0, cap: 18 },
+  { id: 'volo-mia-vb-1214', m: 'MIA', sport: 'Volleyball', title: 'Beach Volleyball 4v4 Pickup', place: 'Flow Beach Courts, Brickell', lat: 25.7678, lng: -80.1965, start: '2026-12-14T18:30:00-05:00', level: 'All levels', price: '$5', source: 'Volo', url: VOLO_PICKUP + '658b5204-ee37-4e9d-a790-86c099579eed', have: 0, cap: 12 },
+  { id: 'volo-mia-pb-1215', m: 'MIA', sport: 'Pickleball', title: 'Pickleball Pickup', place: 'Regency Padel, Coral Gables', lat: 25.782, lng: -80.263, start: '2026-12-15T19:00:00-05:00', level: 'All levels', price: '$5', source: 'Volo', url: VOLO_PICKUP + '202a5bb8-6666-4b1f-a2d7-bfa4f5772c2d', have: 0, cap: 12 },
+  { id: 'volo-mia-pb-1216', m: 'MIA', sport: 'Pickleball', title: 'Pickleball Pickup', place: 'Regency Padel, Coral Gables', lat: 25.782, lng: -80.263, start: '2026-12-16T19:00:00-05:00', level: 'All levels', price: '$5', source: 'Volo', url: VOLO_PICKUP + 'b4306306-9566-4a99-afd5-ce367a53b027', have: 0, cap: 12 },
+  { id: 'volo-mia-pb-1217', m: 'MIA', sport: 'Pickleball', title: 'Pickleball Pickup', place: 'Regency Padel, Coral Gables', lat: 25.782, lng: -80.263, start: '2026-12-17T19:00:00-05:00', level: 'All levels', price: '$5', source: 'Volo', url: VOLO_PICKUP + 'c40835c3-394a-4823-b753-d1679b41e3a8', have: 0, cap: 12 },
+  // Runs most nights (Sun–Fri); listed for Tue, Thu and Sun to keep the list short.
+  ...[8, 10, 12].map((d) => ({ id: `mu-mia-somi-${d}`, m: 'MIA' as MetroKey, sport: 'Soccer' as Sport, title: '5v5 Pickup Soccer', place: 'SomiSoccer at Elks Lodge, South Miami', lat: 25.7016, lng: -80.2963, start: `2026-12-${String(d + (d === 12 ? 1 : 0)).padStart(2, '0')}T21:00:00-05:00`, weekly: true, level: 'All levels · turf shoes', price: '$10', source: 'Meetup', url: 'https://www.meetup.com/meetup-group-himpvfnq/events/317492022/' })),
 ];
 
 // Listings still worth showing at `now`, as games, soonest first.
@@ -81,12 +100,14 @@ export function realGames(now = Date.now()): Game[] {
       if (at + 3600000 < now) continue;
       if (l.until && at > Date.parse(l.until)) continue;
     }
+    const m = l.m ?? 'LA';
+    const LA = tzOf(m);
     out.push({
       id: l.id,
       sport: l.sport,
       title: l.title,
       place: l.place,
-      m: 'LA',
+      m,
       lat: l.lat,
       lng: l.lng,
       day: dayLabel(at, now, LA),

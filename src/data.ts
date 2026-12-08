@@ -1,8 +1,8 @@
 import { C } from './theme';
 
 export type Sport = 'Basketball' | 'Soccer' | 'Volleyball' | 'Pickleball';
-export type MetroKey = 'LA' | 'SD' | 'OC' | 'SF' | 'SJ' | 'OAK' | 'CHI' | 'EVN';
-export type AreaKey = 'US' | 'SoCal' | 'NorCal' | 'Chicago';
+export type MetroKey = 'LA' | 'CLA' | 'SD' | 'OC' | 'SF' | 'SJ' | 'OAK' | 'CHI' | 'EVN' | 'ATX' | 'MIA';
+export type AreaKey = 'US' | 'SoCal' | 'NorCal' | 'Chicago' | 'Austin' | 'Miami';
 export type RegionKey = Exclude<AreaKey, 'US'>;
 
 export type Game = {
@@ -55,6 +55,7 @@ export const DEMO_GAMES: Game[] = [
 
 export const METRO: Record<MetroKey, [string, RegionKey]> = {
   LA: ['Los Angeles', 'SoCal'],
+  CLA: ['Claremont', 'SoCal'],
   SD: ['San Diego', 'SoCal'],
   OC: ['Orange County', 'SoCal'],
   SF: ['San Francisco', 'NorCal'],
@@ -62,6 +63,8 @@ export const METRO: Record<MetroKey, [string, RegionKey]> = {
   OAK: ['Oakland', 'NorCal'],
   CHI: ['Chicago', 'Chicago'],
   EVN: ['Evanston', 'Chicago'],
+  ATX: ['Austin', 'Austin'],
+  MIA: ['Miami', 'Miami'],
 };
 
 // Bounds are [[south, west], [north, east]].
@@ -70,8 +73,17 @@ export const AREA: Record<AreaKey, { name: string; full: string; b: [[number, nu
   SoCal: { name: 'SoCal', full: 'Southern California', b: [[32.6, -118.7], [34.2, -117.0]] },
   NorCal: { name: 'NorCal', full: 'Northern California', b: [[37.25, -122.55], [37.9, -121.8]] },
   Chicago: { name: 'Chicago', full: 'Chicago', b: [[41.88, -87.75], [42.07, -87.6]] },
+  Austin: { name: 'Austin', full: 'Austin', b: [[30.2, -97.95], [30.55, -97.6]] },
+  Miami: { name: 'Miami', full: 'Miami', b: [[25.6, -80.4], [25.85, -80.13]] },
 };
 
-export const REGIONS: RegionKey[] = ['SoCal', 'NorCal', 'Chicago'];
+// Where the Host a game map opens for a city with no games yet.
+export const CITY_CENTER: Partial<Record<MetroKey, { lat: number; lng: number }>> = {
+  CLA: { lat: 34.1015, lng: -117.709 },
+  ATX: { lat: 30.2672, lng: -97.7431 },
+  MIA: { lat: 25.7617, lng: -80.1918 },
+};
+
+export const REGIONS: RegionKey[] = ['SoCal', 'NorCal', 'Chicago', 'Austin', 'Miami'];
 
 export type Hist = 'ok' | 'late' | 'miss' | null;

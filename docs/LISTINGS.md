@@ -1,6 +1,6 @@
 # Real game listings
 
-`src/listings.ts` holds a hand-picked set of real pickups and leagues around LA, taken from public pages
+`src/listings.ts` holds a hand-picked set of real pickups and leagues around Los Angeles, Austin and Miami, taken from public pages
 (Volo Sports, Meetup). Each one links to the organizer's sign-up page, and the app's **Sign up ↗** button
 opens it. GoodGame doesn't take sign-ups or payments for these.
 
@@ -12,3 +12,6 @@ opens it. GoodGame doesn't take sign-ups or payments for these.
 
 To refresh: check the organizer pages, edit `LISTINGS`, and ship with an EAS update or a new build.
 Players hosting their own games on GoodGame will replace most of this list over time.
+
+Each listing's `start` carries its city's UTC offset (e.g. `-06:00` for Austin), and the app shows times in that
+city's zone. Set `m` for listings outside LA. Claremont has no public listings yet; games hosted there fill it.
