@@ -27,7 +27,8 @@ export const SPORT: Record<Sport, [string, string]> = {
   Pickleball: [C.y, C.yt],
 };
 
-export const GAMES: Game[] = [
+// Sample games shown only in demo mode (see src/demo.ts).
+export const DEMO_GAMES: Game[] = [
   { id: 'venice', sport: 'Basketball', title: '5v5 Basketball', place: 'Venice Courts', m: 'LA', lat: 33.985, lng: -118.472, day: 'TODAY', time: '7PM', level: 'Intermediate', have: 8, cap: 10 },
   { id: 'smsoc', sport: 'Soccer', title: 'Pickup Soccer', place: 'Santa Monica', m: 'LA', lat: 34.016, lng: -118.496, day: 'SAT', time: '9AM', level: 'All levels', have: 14, cap: 22 },
   { id: 'panpac', sport: 'Basketball', title: 'Competitive Run ⭐', place: 'Pan Pacific Park', m: 'LA', lat: 34.075, lng: -118.356, day: 'SUN', time: '6PM', level: 'Score 85+', have: 6, cap: 10 },

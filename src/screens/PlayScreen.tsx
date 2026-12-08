@@ -24,17 +24,28 @@ function ScoreChip() {
     <Animated.View style={{ transform: [{ scale }] }}>
       <Chunky depth={3} radius={999} onPress={() => act.setTab('profile')} faceStyle={{ gap: 6, paddingVertical: 4, paddingLeft: 4, paddingRight: 12 }}>
         <View style={{ width: 26, height: 26, borderRadius: 13, backgroundColor: C.g, alignItems: 'center', justifyContent: 'center' }}>
-          <Txt w={800} size={12}>A</Txt>
+          <Txt w={800} size={12}>{s.demo ? 'A' : '?'}</Txt>
         </View>
-        <Txt mono w={700} size={14}>{s.displayScore}</Txt>
+        <Txt mono w={700} size={14}>{s.gamesPlayed ? s.displayScore : '—'}</Txt>
       </Chunky>
     </Animated.View>
   );
 }
 
+function EmptyNext() {
+  return (
+    <View style={{ marginTop: 20, marginHorizontal: 22, backgroundColor: C.ink, borderRadius: 24, padding: 20, gap: 8 }}>
+      <Eyebrow color={C.eyebrowG}>Your next run</Eyebrow>
+      <Txt w={800} size={24} color={C.paper} style={{ letterSpacing: -0.5 }}>Nothing on the calendar</Txt>
+      <Txt size={15} color="#c9c8c2">Join a pickup game and it'll show up here, with check-in when it's time to play.</Txt>
+    </View>
+  );
+}
+
 function NextCard() {
   const { s, act } = useApp();
-  const g = s.games.find((x) => x.id === 'venice')!;
+  const g = s.games.find((x) => x.id === s.nextId && s.joined.has(x.id));
+  if (!g) return <EmptyNext />;
   return (
     <View style={{ marginTop: 20, marginHorizontal: 22, backgroundColor: C.ink, borderRadius: 24, padding: 20, gap: 14 }}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -75,13 +86,13 @@ export function PlayScreen() {
   const inArea = s.games.filter((g) => METRO[g.m][1] === area);
   const sports = ['All', ...new Set(inArea.map((g) => g.sport))];
   const filter = sports.includes(s.filter) ? s.filter : 'All';
-  const list = inArea.filter((g) => g.id !== 'venice' && (filter === 'All' || g.sport === filter));
+  const list = inArea.filter((g) => g.id !== s.nextId && (filter === 'All' || g.sport === filter));
 
   return (
     <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingTop: insets.top, paddingBottom: 140 }} showsVerticalScrollIndicator={false}>
       <View style={{ paddingTop: 8, paddingHorizontal: 22, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
         <View style={{ gap: 2 }}>
-          <Txt size={14} color={C.mute}>Good evening, Asher · {s.metro}</Txt>
+          <Txt size={14} color={C.mute}>Good evening{s.demo ? ', Asher' : ''} · {s.metro}</Txt>
           <Txt w={900} size={30} style={{ letterSpacing: -0.9 }}>Go play outside.</Txt>
         </View>
         <ScoreChip />
@@ -96,7 +107,7 @@ export function PlayScreen() {
         </Pressable>
       </View>
 
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingHorizontal: 22, paddingBottom: 14 }}>
+      {inArea.length ? <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingHorizontal: 22, paddingBottom: 14 }}>
         {sports.map((sp) => {
           const on = filter === sp;
           return (
@@ -109,7 +120,7 @@ export function PlayScreen() {
             </Pressable>
           );
         })}
-      </ScrollView>
+      </ScrollView> : null}
 
       <View style={{ gap: 12, paddingHorizontal: 22 }}>
         {list.length ? (
@@ -121,8 +132,15 @@ export function PlayScreen() {
               right={<JoinButton g={g} joined={s.joined.has(g.id)} onJoin={act.openJoin} onLeave={act.openLeave} />}
             />
           ))
-        ) : (
+        ) : inArea.length ? (
           <Txt color={C.mute}>No runs for that filter yet.</Txt>
+        ) : (
+          <View style={{ backgroundColor: C.white, borderWidth: 2, borderColor: C.ink, borderStyle: 'dashed', borderRadius: 18, padding: 18, gap: 4 }}>
+            <Txt w={700} size={16}>No runs near you yet</Txt>
+            <Txt size={14} color={C.mute}>
+              {"Games in your area will show up here. Want to look around first? Turn on Demo mode in Profile to see sample games."}
+            </Txt>
+          </View>
         )}
       </View>
     </ScrollView>

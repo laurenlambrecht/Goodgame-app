@@ -251,6 +251,16 @@ export function MapScreen({ ref }: { ref?: Ref<MapHandle> }) {
         <Txt size={20}>◎</Txt>
       </Chunky>
 
+      {s.games.length ? null : (
+        <View
+          pointerEvents="none"
+          style={{ position: 'absolute', left: 14, right: 80, bottom: 116 + Math.max(0, insets.bottom - 34), backgroundColor: C.white, borderWidth: 2, borderColor: C.ink, borderRadius: 16, padding: 14, gap: 2 }}
+        >
+          <Txt w={700}>No games on the map yet</Txt>
+          <Txt size={13} color={C.mute}>Pickup games will appear here as they're posted.</Txt>
+        </View>
+      )}
+
       <MapCard g={selGame} bottom={110 + Math.max(0, insets.bottom - 34)} onClose={() => setSel(null)} />
     </View>
   );

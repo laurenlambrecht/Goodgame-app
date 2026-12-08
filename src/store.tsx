@@ -13,6 +13,9 @@ export type AppState = {
   filter: string;
   hist: Hist[];
   gamesPlayed: number;
+  // The game shown in the "Your next run" card, if any.
+  nextId: string | null;
+  demo: boolean;
 };
 
 export type Actions = {
@@ -25,6 +28,7 @@ export type Actions = {
   openRegion: () => void;
   showGame: (id: string) => void;
   toast: (msg: string) => void;
+  setDemo: (on: boolean) => void;
 };
 
 export const Ctx = createContext<{ s: AppState; act: Actions; bump: number } | null>(null);

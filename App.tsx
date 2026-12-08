@@ -17,14 +17,13 @@ import { B, BigBtn, BtnRow, H3, Kv, P } from './src/components/SheetParts';
 import { Tab, TabBar } from './src/components/TabBar';
 import { Toast } from './src/components/Toast';
 import { Eyebrow, Txt } from './src/components/Txt';
-import { AREA, GAMES, Hist, METRO, MetroKey, REGIONS } from './src/data';
+import { AREA, METRO, MetroKey, REGIONS } from './src/data';
+import { loadDemo, saveDemo, seed } from './src/demo';
 import { MapHandle, MapScreen } from './src/screens/MapScreen';
 import { PlayScreen } from './src/screens/PlayScreen';
 import { ProfileScreen } from './src/screens/ProfileScreen';
 import { Actions, AppState, Ctx } from './src/store';
 import { C } from './src/theme';
-
-const INITIAL_HIST: Hist[] = ['ok', 'ok', 'ok', 'late', 'ok', 'ok', 'ok', 'ok', 'ok', null];
 
 function Screen({ on, children }: { on: boolean; children: ReactNode }) {
   const a = useRef(new Animated.Value(on ? 1 : 0)).current;
@@ -55,21 +54,24 @@ export default function App() {
   });
 
   const [tab, setTabState] = useState<Tab>('play');
-  const [games, setGames] = useState(GAMES);
-  const [score, setScore] = useState(92);
-  const [displayScore, setDisplayScore] = useState(92);
+  const [demo, setDemoState] = useState(loadDemo);
+  const [init] = useState(() => seed(demo));
+  const [games, setGames] = useState(init.games);
+  const [score, setScore] = useState(init.score);
+  const [displayScore, setDisplayScore] = useState(init.score);
   const [checked, setChecked] = useState(false);
-  const [joined, setJoined] = useState(() => new Set(['venice']));
+  const [joined, setJoined] = useState(init.joined);
+  const [nextId, setNextId] = useState(init.nextId);
   const [metro, setMetro] = useState<MetroKey>('LA');
   const [filter, setFilter] = useState('All');
-  const [hist, setHist] = useState(INITIAL_HIST);
-  const [gamesPlayed, setGamesPlayed] = useState(38);
+  const [hist, setHist] = useState(init.hist);
+  const [gamesPlayed, setGamesPlayed] = useState(init.gamesPlayed);
   const [sheet, setSheet] = useState<ReactNode | null>(null);
   const [toastMsg, setToastMsg] = useState({ msg: '', nonce: 0 });
   const [bump, setBump] = useState(0);
   const mapRef = useRef<MapHandle>(null);
 
-  const s: AppState = { tab, games, score, displayScore, checked, joined, metro, filter, hist, gamesPlayed };
+  const s: AppState = { tab, games, score, displayScore, checked, joined, metro, filter, hist, gamesPlayed, nextId, demo };
   const close = () => setSheet(null);
   const toast = (msg: string) => setToastMsg((t) => ({ msg, nonce: t.nonce + 1 }));
   const byId = (id: string) => games.find((g) => g.id === id)!;
@@ -92,6 +94,22 @@ export default function App() {
     setTab: setTabState,
     setFilter,
     toast,
+    setDemo: (on) => {
+      saveDemo(on);
+      const d = seed(on);
+      setDemoState(on);
+      setGames(d.games);
+      setJoined(d.joined);
+      setNextId(d.nextId);
+      setScore(d.score);
+      setDisplayScore(d.score);
+      setHist(d.hist);
+      setGamesPlayed(d.gamesPlayed);
+      setChecked(false);
+      setFilter('All');
+      setSheet(null);
+      toast(on ? 'Demo mode on · sample games added' : 'Demo mode off');
+    },
     checkIn: () => {
       setChecked(true);
       setHist((h) => ['ok', ...h.slice(0, 9)]);
@@ -104,14 +122,15 @@ export default function App() {
       mapRef.current?.showGame(id);
     },
     openDetails: () => {
-      const g = byId('venice');
+      if (!nextId) return;
+      const g = byId(nextId);
       const ini = ['L', 'A', 'M', 'J', 'K', 'R', 'T', 'D'];
       const tints = [C.gt, C.ot, C.bt, C.yt];
       setSheet(
         <>
           <Eyebrow color={C.gd}>Tonight · 7:00 PM</Eyebrow>
           <H3>{g.title}</H3>
-          <Kv rows={[['Where', `${g.place}, LA`], ['Level', g.level], ['Deposit', `$5 · ${checked ? 'refunded' : 'held'}`], ['Roster', `${g.have}/${g.cap}`]]} />
+          <Kv rows={[['Where', `${g.place}, ${METRO[g.m][0]}`], ['Level', g.level], ['Deposit', `$5 · ${checked ? 'refunded' : 'held'}`], ['Roster', `${g.have}/${g.cap}`]]} />
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
             {ini.map((c, i) => (
               <View key={i} style={[styles.avatar, { backgroundColor: tints[i % 4] }]}>
@@ -126,7 +145,7 @@ export default function App() {
           </View>
           <P>Show up on time for +2. A no-show forfeits the $5 and drops your score by 3.</P>
           <BtnRow>
-            <BigBtn label="Get directions" bg={C.g} onPress={() => { close(); act.showGame('venice'); }} />
+            <BigBtn label="Get directions" bg={C.g} onPress={() => { close(); act.showGame(g.id); }} />
             <BigBtn label="Close" grow={false} onPress={close} />
           </BtnRow>
         </>,
@@ -160,8 +179,8 @@ export default function App() {
     },
     openLeave: (id) => {
       const g = byId(id);
-      if (id === 'venice' && checked) return toast('Already checked in');
-      const soon = id === 'venice';
+      if (id === nextId && checked) return toast('Already checked in');
+      const soon = id === nextId;
       setSheet(
         <>
           <H3>Leave {g.title}?</H3>
@@ -222,7 +241,7 @@ export default function App() {
     },
   };
 
-  const ctx = useMemo(() => ({ s, act, bump }), [tab, games, score, displayScore, checked, joined, metro, filter, hist, gamesPlayed, bump]);
+  const ctx = useMemo(() => ({ s, act, bump }), [tab, games, score, displayScore, checked, joined, metro, filter, hist, gamesPlayed, nextId, demo, bump]);
 
   if (!loaded) return <View style={{ flex: 1, backgroundColor: C.paper }} />;
 
