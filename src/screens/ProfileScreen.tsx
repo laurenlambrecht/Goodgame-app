@@ -1,10 +1,14 @@
-import { ScrollView, Switch, View } from 'react-native';
+import { useState } from 'react';
+import { Modal, ScrollView, Switch, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Chunky } from '../components/Chunky';
 import { GameRow } from '../components/GameRow';
 import { Eyebrow, Txt } from '../components/Txt';
 import { AREA, Hist, METRO } from '../data';
+import { useMe } from '../social/hooks';
+import { useSocial } from '../social/SocialProvider';
 import { useApp } from '../store';
+import { ProfileSetupScreen } from './ProfileSetupScreen';
 import { C } from '../theme';
 
 const tint = (h: Hist) => (h === 'ok' ? C.g : h === 'late' ? C.o : h === 'miss' ? C.miss : C.dark);
@@ -33,22 +37,29 @@ export function ProfileScreen() {
   const late = s.hist.filter((h) => h === 'late').length;
   const mine = s.games.filter((g) => s.joined.has(g.id));
   const played = s.gamesPlayed > 0;
+  const me = useMe(s.demo);
+  const { profile } = useSocial();
+  const [editing, setEditing] = useState(false);
   const card = { marginHorizontal: 22, backgroundColor: C.white, borderWidth: 2, borderColor: C.ink, borderRadius: 20, padding: 16 } as const;
 
   return (
     <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingTop: insets.top, paddingBottom: 140 }} showsVerticalScrollIndicator={false}>
       <View style={{ paddingTop: 12, paddingHorizontal: 22, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-          <View style={{ width: 52, height: 52, borderRadius: 26, backgroundColor: C.g, borderWidth: 2, borderColor: C.ink, alignItems: 'center', justifyContent: 'center' }}>
-            <Txt w={800} size={22}>{s.demo ? 'A' : '?'}</Txt>
+          <View style={{ width: 52, height: 52, borderRadius: 26, backgroundColor: me.color, borderWidth: 2, borderColor: C.ink, alignItems: 'center', justifyContent: 'center' }}>
+            <Txt w={800} size={22}>{me.initial}</Txt>
           </View>
-          <View>
-            <Txt w={900} size={22}>{s.demo ? 'Asher' : 'You'}</Txt>
-            <Txt size={14} color={C.mute}>{s.demo ? '@asher' : 'New player'} · {METRO[s.metro][0]}</Txt>
+          <View style={{ flexShrink: 1 }}>
+            <Txt w={900} size={22} numberOfLines={1}>{me.name}</Txt>
+            <Txt size={14} color={C.mute} numberOfLines={1}>{me.handle} · {METRO[s.metro][0]}</Txt>
           </View>
         </View>
-        <SmallBtn label="Edit" onPress={() => act.toast('Settings coming soon')} />
+        <SmallBtn label="Edit" onPress={() => (profile ? setEditing(true) : act.toast('Settings coming soon'))} />
       </View>
+
+      {!s.demo && profile?.bio ? (
+        <Txt size={15} color={C.body} style={{ paddingHorizontal: 22, paddingTop: 12 }}>{profile.bio}</Txt>
+      ) : null}
 
       <View style={{ marginTop: 20, marginHorizontal: 22, backgroundColor: C.ink, borderRadius: 24, padding: 20, gap: 8 }}>
         <Eyebrow color={C.tabMute}>Reliability score</Eyebrow>
@@ -120,6 +131,10 @@ export function ProfileScreen() {
         </View>
         <Switch value={s.demo} onValueChange={act.setDemo} trackColor={{ true: C.g, false: C.line }} accessibilityLabel="Demo mode" />
       </View>
+
+      <Modal visible={editing} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setEditing(false)}>
+        <ProfileSetupScreen mode="edit" onDone={() => setEditing(false)} />
+      </Modal>
     </ScrollView>
   );
 }

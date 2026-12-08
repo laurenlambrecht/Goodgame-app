@@ -7,11 +7,13 @@ import { GameRow } from '../components/GameRow';
 import { JoinButton } from '../components/JoinButton';
 import { Eyebrow, Txt } from '../components/Txt';
 import { METRO } from '../data';
+import { useMe } from '../social/hooks';
 import { useApp } from '../store';
 import { C } from '../theme';
 
 function ScoreChip() {
   const { s, act, bump } = useApp();
+  const me = useMe(s.demo);
   const scale = useRef(new Animated.Value(1)).current;
   useEffect(() => {
     if (!bump) return;
@@ -23,8 +25,8 @@ function ScoreChip() {
   return (
     <Animated.View style={{ transform: [{ scale }] }}>
       <Chunky depth={3} radius={999} onPress={() => act.setTab('profile')} faceStyle={{ gap: 6, paddingVertical: 4, paddingLeft: 4, paddingRight: 12 }}>
-        <View style={{ width: 26, height: 26, borderRadius: 13, backgroundColor: C.g, alignItems: 'center', justifyContent: 'center' }}>
-          <Txt w={800} size={12}>{s.demo ? 'A' : '?'}</Txt>
+        <View style={{ width: 26, height: 26, borderRadius: 13, backgroundColor: me.color, alignItems: 'center', justifyContent: 'center' }}>
+          <Txt w={800} size={12}>{me.initial}</Txt>
         </View>
         <Txt mono w={700} size={14}>{s.gamesPlayed ? s.displayScore : '—'}</Txt>
       </Chunky>
@@ -81,6 +83,7 @@ function NextCard() {
 
 export function PlayScreen() {
   const { s, act } = useApp();
+  const me = useMe(s.demo);
   const insets = useSafeAreaInsets();
   const area = METRO[s.metro][1];
   const inArea = s.games.filter((g) => METRO[g.m][1] === area);
@@ -92,7 +95,7 @@ export function PlayScreen() {
     <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingTop: insets.top, paddingBottom: 140 }} showsVerticalScrollIndicator={false}>
       <View style={{ paddingTop: 8, paddingHorizontal: 22, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
         <View style={{ gap: 2 }}>
-          <Txt size={14} color={C.mute}>Good evening{s.demo ? ', Asher' : ''} · {s.metro}</Txt>
+          <Txt size={14} color={C.mute}>Good evening{me.name !== 'You' ? `, ${me.name.split(' ')[0]}` : ''} · {s.metro}</Txt>
           <Txt w={900} size={30} style={{ letterSpacing: -0.9 }}>Go play outside.</Txt>
         </View>
         <ScoreChip />

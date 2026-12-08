@@ -1,0 +1,83 @@
+rules_version = '2';
+
+// Security rules for GoodGame profiles, friends and game chats.
+// Publish: Firebase console > Firestore Database > Rules (paste this file), or `firebase deploy --only firestore:rules`.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function me() { return request.auth.uid; }
+    function changedOnly(keys) { return request.resource.data.diff(resource.data).affectedKeys().hasOnly(keys); }
+    // A member may only rewrite their own entry in a `people` map.
+    function ownPeopleOnly() {
+      return !('people' in request.resource.data.diff(resource.data).affectedKeys())
+        || request.resource.data.people.diff(resource.data.people).affectedKeys().hasOnly([me()]);
+    }
+
+    // Player profiles: anyone signed in can read (to find friends); only you can write yours.
+    match /users/{uid} {
+      allow read: if signedIn();
+      allow create, update: if signedIn() && me() == uid
+        && request.resource.data.displayName is string
+        && request.resource.data.displayName.size() > 0
+        && request.resource.data.displayName.size() <= 40
+        && request.resource.data.username == request.resource.data.usernameLower
+        && getAfter(/databases/$(database)/documents/usernames/$(request.resource.data.usernameLower)).data.uid == uid
+        && request.resource.data.bio.size() <= 160;
+      allow delete: if signedIn() && me() == uid;
+    }
+
+    // One doc per taken username, so two players can't claim the same one.
+    match /usernames/{name} {
+      allow read: if signedIn();
+      allow create: if signedIn() && request.resource.data.uid == me() && name.matches('^[a-z0-9_.]{3,20}$');
+      allow delete: if signedIn() && resource.data.uid == me();
+    }
+
+    // Friend requests and friendships. Doc id is the two uids sorted and joined with "_".
+    match /friendships/{id} {
+      allow read: if signedIn() && (resource == null || me() in resource.data.members);
+      allow create: if signedIn()
+        && request.resource.data.requester == me()
+        && request.resource.data.status == 'pending'
+        && request.resource.data.members.size() == 2
+        && me() in request.resource.data.members
+        && request.resource.data.members[0] < request.resource.data.members[1]
+        && id == request.resource.data.members[0] + '_' + request.resource.data.members[1];
+      allow update: if signedIn() && me() in resource.data.members && (
+        // The person who was asked accepts.
+        (me() != resource.data.requester && changedOnly(['status']) && request.resource.data.status == 'accepted')
+        // Either side refreshes their own name and color.
+        || (changedOnly(['people']) && ownPeopleOnly())
+      );
+      // Decline, cancel or unfriend.
+      allow delete: if signedIn() && me() in resource.data.members;
+    }
+
+    // Group chats for repeated games. Only members can see them; any member can add people or leave.
+    match /groups/{gid} {
+      allow read: if signedIn() && me() in resource.data.members;
+      allow create: if signedIn()
+        && request.resource.data.createdBy == me()
+        && me() in request.resource.data.members
+        && request.resource.data.members.size() <= 50
+        && request.resource.data.title is string
+        && request.resource.data.title.size() > 0
+        && request.resource.data.title.size() <= 40;
+      allow update: if signedIn() && me() in resource.data.members
+        && changedOnly(['members', 'people', 'lastMessage', 'lastAt'])
+        && request.resource.data.members.size() <= 50;
+      allow delete: if signedIn() && resource.data.createdBy == me();
+
+      match /messages/{mid} {
+        function member() { return me() in get(/databases/$(database)/documents/groups/$(gid)).data.members; }
+        allow read: if signedIn() && member();
+        allow create: if signedIn() && member()
+          && request.resource.data.uid == me()
+          && request.resource.data.text is string
+          && request.resource.data.text.size() > 0
+          && request.resource.data.text.size() <= 2000;
+        allow delete: if signedIn() && resource.data.uid == me();
+      }
+    }
+  }
+}
