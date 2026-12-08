@@ -1,4 +1,4 @@
-import { ScrollView, View } from 'react-native';
+import { ScrollView, Switch, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Chunky } from '../components/Chunky';
 import { GameRow } from '../components/GameRow';
@@ -32,6 +32,7 @@ export function ProfileScreen() {
   const ok = s.hist.filter((h) => h === 'ok').length;
   const late = s.hist.filter((h) => h === 'late').length;
   const mine = s.games.filter((g) => s.joined.has(g.id));
+  const played = s.gamesPlayed > 0;
   const card = { marginHorizontal: 22, backgroundColor: C.white, borderWidth: 2, borderColor: C.ink, borderRadius: 20, padding: 16 } as const;
 
   return (
@@ -39,11 +40,11 @@ export function ProfileScreen() {
       <View style={{ paddingTop: 12, paddingHorizontal: 22, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
           <View style={{ width: 52, height: 52, borderRadius: 26, backgroundColor: C.g, borderWidth: 2, borderColor: C.ink, alignItems: 'center', justifyContent: 'center' }}>
-            <Txt w={800} size={22}>A</Txt>
+            <Txt w={800} size={22}>{s.demo ? 'A' : '?'}</Txt>
           </View>
           <View>
-            <Txt w={900} size={22}>Asher</Txt>
-            <Txt size={14} color={C.mute}>@asher · {METRO[s.metro][0]}</Txt>
+            <Txt w={900} size={22}>{s.demo ? 'Asher' : 'You'}</Txt>
+            <Txt size={14} color={C.mute}>{s.demo ? '@asher' : 'New player'} · {METRO[s.metro][0]}</Txt>
           </View>
         </View>
         <SmallBtn label="Edit" onPress={() => act.toast('Settings coming soon')} />
@@ -52,21 +53,25 @@ export function ProfileScreen() {
       <View style={{ marginTop: 20, marginHorizontal: 22, backgroundColor: C.ink, borderRadius: 24, padding: 20, gap: 8 }}>
         <Eyebrow color={C.tabMute}>Reliability score</Eyebrow>
         <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 12 }}>
-          <Txt w={900} size={96} color={C.score} style={{ lineHeight: 92, letterSpacing: -4.8 }}>{s.displayScore}</Txt>
-          <Txt mono w={600} size={13} color={C.score} style={{ paddingBottom: 10 }}>{s.checked ? '+4' : '+2'} this week</Txt>
+          <Txt w={900} size={96} color={C.score} style={{ lineHeight: 92, letterSpacing: -4.8 }}>{played ? s.displayScore : '—'}</Txt>
+          {played ? (
+            <Txt mono w={600} size={13} color={C.score} style={{ paddingBottom: 10 }}>{s.checked ? '+4' : '+2'} this week</Txt>
+          ) : null}
         </View>
         <View style={{ flexDirection: 'row', gap: 4, marginTop: 10 }}>
           {s.hist.map((h, i) => (
             <View key={i} style={{ flex: 1, height: 28, borderRadius: 5, backgroundColor: tint(h) }} />
           ))}
         </View>
-        <Txt size={13} color={C.tabMute}>Last 10 · {ok} on time, {late} late · 0 no-shows</Txt>
+        <Txt size={13} color={C.tabMute}>
+          {played ? `Last 10 · ${ok} on time, ${late} late · 0 no-shows` : 'No games yet. Show up to your first run to start your score.'}
+        </Txt>
       </View>
 
       <View style={{ flexDirection: 'row', gap: 10, paddingTop: 16, paddingHorizontal: 22 }}>
         {[
           [String(s.gamesPlayed), 'Games'],
-          [`${Math.round((ok / (ok + late)) * 100)}%`, 'On time'],
+          [ok + late ? `${Math.round((ok / (ok + late)) * 100)}%` : '—', 'On time'],
           ['0', 'Strikes'],
         ].map(([v, l]) => (
           <View key={l} style={{ flex: 1, backgroundColor: C.white, borderWidth: 2, borderColor: C.ink, borderRadius: 16, padding: 12, gap: 2 }}>
@@ -77,11 +82,13 @@ export function ProfileScreen() {
       </View>
 
       <SecHd title="Status" />
-      <View style={[card, { flexDirection: 'row', gap: 12, alignItems: 'center', backgroundColor: C.gt }]}>
-        <Txt size={24}>⭐</Txt>
+      <View style={[card, { flexDirection: 'row', gap: 12, alignItems: 'center', backgroundColor: s.demo ? C.gt : C.white }]}>
+        <Txt size={24}>{s.demo ? '⭐' : '👋'}</Txt>
         <View style={{ flex: 1, gap: 2 }}>
-          <Txt w={700}>Competitive runs unlocked</Txt>
-          <Txt size={13} color={C.body}>Clean record. Keep showing up to stay in priority access.</Txt>
+          <Txt w={700}>{s.demo ? 'Competitive runs unlocked' : 'Just getting started'}</Txt>
+          <Txt size={13} color={C.body}>
+            {s.demo ? 'Clean record. Keep showing up to stay in priority access.' : 'Build a clean record to unlock competitive runs.'}
+          </Txt>
         </View>
       </View>
 
@@ -96,9 +103,22 @@ export function ProfileScreen() {
 
       <SecHd title="Upcoming" right={`${mine.length} GAMES`} />
       <View style={{ gap: 12, paddingHorizontal: 22 }}>
-        {mine.map((g) => (
-          <GameRow key={g.id} g={g} subtitle={`${g.place} · $5 held`} right={<SmallBtn label="Map" onPress={() => act.showGame(g.id)} />} />
-        ))}
+        {mine.length ? (
+          mine.map((g) => (
+            <GameRow key={g.id} g={g} subtitle={`${g.place} · $5 held`} right={<SmallBtn label="Map" onPress={() => act.showGame(g.id)} />} />
+          ))
+        ) : (
+          <Txt color={C.mute}>No upcoming games. Games you join show up here.</Txt>
+        )}
+      </View>
+
+      <SecHd title="Settings" />
+      <View style={[card, { flexDirection: 'row', gap: 12, alignItems: 'center' }]}>
+        <View style={{ flex: 1, gap: 2 }}>
+          <Txt w={700}>Demo mode</Txt>
+          <Txt size={13} color={C.mute}>Fill the app with sample games and a sample player to try things out.</Txt>
+        </View>
+        <Switch value={s.demo} onValueChange={act.setDemo} trackColor={{ true: C.g, false: C.line }} accessibilityLabel="Demo mode" />
       </View>
     </ScrollView>
   );
