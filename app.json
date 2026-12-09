@@ -42,6 +42,7 @@
         "projectId": "bfb4b565-df6a-4356-88ca-a7392e5ff505"
       }
     },
-    "owner": "laurenlambrechts-team"
+    "owner": "laurenlambrechts-team",
+    "backgroundColor": "#0a0908"
   }
 }

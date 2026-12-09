@@ -5,7 +5,7 @@ import { Chunky } from './Chunky';
 import { Txt } from './Txt';
 
 export function H3({ children }: { children: ReactNode }) {
-  return <Txt w={900} size={24} style={{ letterSpacing: -0.5 }}>{children}</Txt>;
+  return <Txt w={900} size={24} style={{ letterSpacing: 0 }}>{children}</Txt>;
 }
 
 export function P({ children }: { children: ReactNode }) {

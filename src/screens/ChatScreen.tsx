@@ -3,7 +3,7 @@ import { Alert, FlatList, KeyboardAvoidingView, Platform, Pressable, TextInput, 
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Avatar } from '../components/Avatar';
 import { Chunky } from '../components/Chunky';
-import { Eyebrow, Txt } from '../components/Txt';
+import { Eyebrow, Light, Txt } from '../components/Txt';
 import { SPORT } from '../data';
 import { addToGroup, friendlyError, leaveGroup, sendMessage, watchMessages } from '../social/api';
 import { useFriends } from '../social/hooks';
@@ -40,7 +40,7 @@ export function ChatScreen({ groupId, onClose }: { groupId: string; onClose: () 
   if (!profile) return null;
   if (!g) {
     return (
-      <View style={{ flex: 1, backgroundColor: C.paper, alignItems: 'center', justifyContent: 'center' }}>
+      <View style={{ flex: 1, backgroundColor: C.screen, alignItems: 'center', justifyContent: 'center' }}>
         <Txt color={C.mute}>Loading chat…</Txt>
       </View>
     );
@@ -68,8 +68,8 @@ export function ChatScreen({ groupId, onClose }: { groupId: string; onClose: () 
     ]);
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: C.paper }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <View style={{ paddingTop: 16, paddingHorizontal: 18, paddingBottom: 12, borderBottomWidth: 2, borderColor: C.ink, backgroundColor: SPORT[g.sport][1], gap: 6 }}>
+    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: C.screen }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <View style={{ paddingTop: 16, paddingHorizontal: 18, paddingBottom: 12, borderBottomWidth: 2, borderColor: C.ink, backgroundColor: SPORT[g.sport][1], gap: 6 }}><Light>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
           <Pressable onPress={onClose} hitSlop={10}>
             <Txt w={700}>‹ Back</Txt>
@@ -78,9 +78,9 @@ export function ChatScreen({ groupId, onClose }: { groupId: string; onClose: () 
             <Txt w={700}>{panel ? 'Done' : `${g.members.length} players`}</Txt>
           </Pressable>
         </View>
-        <Txt w={900} size={24} style={{ letterSpacing: -0.5 }} numberOfLines={1}>{g.title}</Txt>
+        <Txt w={900} size={24} style={{ letterSpacing: 0 }} numberOfLines={1}>{g.title}</Txt>
         <Eyebrow color={C.body}>{[g.sport, g.schedule, g.place].filter(Boolean).join(' · ')}</Eyebrow>
-      </View>
+      </Light></View>
 
       {panel ? (
         <FlatList
@@ -136,9 +136,9 @@ export function ChatScreen({ groupId, onClose }: { groupId: string; onClose: () 
             return (
               <View style={{ alignItems: mine ? 'flex-end' : 'flex-start', marginTop: firstOfRun ? 6 : 0 }}>
                 {!mine && firstOfRun ? <Txt w={700} size={12} color={C.mute} style={{ marginBottom: 2, marginLeft: 4 }}>{m.name}</Txt> : null}
-                <View style={{ maxWidth: '80%', paddingVertical: 9, paddingHorizontal: 13, borderRadius: 16, borderWidth: 2, borderColor: C.ink, backgroundColor: mine ? C.g : C.white }}>
+                <View style={{ maxWidth: '80%', paddingVertical: 9, paddingHorizontal: 13, borderRadius: 16, borderWidth: 2, borderColor: C.ink, backgroundColor: mine ? C.g : C.white }}><Light>
                   <Txt size={15}>{m.text}</Txt>
-                </View>
+                </Light></View>
                 <Txt mono size={10} color={C.tabMute} style={{ marginTop: 2, marginHorizontal: 4 }}>{clock(m.at)}</Txt>
               </View>
             );
@@ -147,7 +147,7 @@ export function ChatScreen({ groupId, onClose }: { groupId: string; onClose: () 
       )}
 
       {panel ? null : (
-        <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 8, paddingHorizontal: 12, paddingTop: 10, paddingBottom: Math.max(12, insets.bottom), borderTopWidth: 2, borderColor: C.ink, backgroundColor: C.white }}>
+        <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 8, paddingHorizontal: 12, paddingTop: 10, paddingBottom: Math.max(12, insets.bottom), borderTopWidth: 2, borderColor: C.ink, backgroundColor: C.white }}><Light>
           <TextInput
             value={text}
             onChangeText={setText}
@@ -160,7 +160,7 @@ export function ChatScreen({ groupId, onClose }: { groupId: string; onClose: () 
           <Chunky depth={3} radius={21} height={42} bg={C.g} onPress={send} faceStyle={{ paddingHorizontal: 16 }}>
             <Txt w={800}>Send</Txt>
           </Chunky>
-        </View>
+        </Light></View>
       )}
     </KeyboardAvoidingView>
   );

@@ -2,6 +2,7 @@ import { ReactNode, useEffect, useRef, useState } from 'react';
 import { Animated, Dimensions, Easing, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { C } from '../theme';
+import { Light } from './Txt';
 
 const H = Dimensions.get('window').height;
 
@@ -27,7 +28,7 @@ export function Sheet({ content, onClose }: { content: ReactNode | null; onClose
   if (!open && shown == null) return null;
   return (
     <View style={[StyleSheet.absoluteFill, { zIndex: 2000 }]} pointerEvents={open ? 'auto' : 'none'}>
-      <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(23,24,26,0.4)', opacity: a }]}>
+      <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(0,0,0,0.6)', opacity: a }]}>
         <Pressable style={StyleSheet.absoluteFill} onPress={onClose} />
       </Animated.View>
       <Animated.View
@@ -49,8 +50,8 @@ export function Sheet({ content, onClose }: { content: ReactNode | null; onClose
           bounces={false}
           contentContainerStyle={{ paddingTop: 12, paddingHorizontal: 22, paddingBottom: Math.max(36, insets.bottom + 12), gap: 14 }}
         >
-          <View style={{ width: 40, height: 5, borderRadius: 3, backgroundColor: '#cfcdc6', alignSelf: 'center' }} />
-          {shown}
+          <View style={{ width: 40, height: 5, borderRadius: 3, backgroundColor: '#c9b498', alignSelf: 'center' }} />
+          <Light>{shown}</Light>
         </ScrollView>
       </Animated.View>
     </View>

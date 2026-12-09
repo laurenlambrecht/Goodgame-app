@@ -39,13 +39,13 @@ export function AuthScreen() {
   };
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: C.paper }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: C.screen }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{ paddingTop: insets.top + 48, paddingBottom: insets.bottom + 32, paddingHorizontal: 22, gap: 16 }}
       >
         <Eyebrow color={C.gd}>GoodGame</Eyebrow>
-        <Txt w={900} size={38} style={{ letterSpacing: -1.2, lineHeight: 40 }}>
+        <Txt w={900} size={38} style={{ letterSpacing: 0, lineHeight: 40 }}>
           {mode === 'up' ? 'Make your player profile.' : 'Welcome back.'}
         </Txt>
         <Txt size={15} color={C.body}>

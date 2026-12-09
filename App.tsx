@@ -1,12 +1,10 @@
 import {
-  Archivo_400Regular,
-  Archivo_500Medium,
-  Archivo_600SemiBold,
-  Archivo_700Bold,
-  Archivo_800ExtraBold,
-  Archivo_900Black,
-} from '@expo-google-fonts/archivo';
-import { JetBrainsMono_400Regular, JetBrainsMono_600SemiBold, JetBrainsMono_700Bold } from '@expo-google-fonts/jetbrains-mono';
+  Barlow_400Regular,
+  Barlow_500Medium,
+  Barlow_600SemiBold,
+  Barlow_700Bold,
+} from '@expo-google-fonts/barlow';
+import { BarlowCondensed_600SemiBold, BarlowCondensed_700Bold, BarlowCondensed_800ExtraBold } from '@expo-google-fonts/barlow-condensed';
 import { useFonts } from 'expo-font';
 import { StatusBar } from 'expo-status-bar';
 import { ReactNode, useEffect, useMemo, useRef, useState } from 'react';
@@ -16,7 +14,7 @@ import { Sheet } from './src/components/Sheet';
 import { B, BigBtn, BtnRow, H3, Kv, P } from './src/components/SheetParts';
 import { Tab, TabBar } from './src/components/TabBar';
 import { Toast } from './src/components/Toast';
-import { Eyebrow, Txt } from './src/components/Txt';
+import { Dark, Eyebrow, Txt } from './src/components/Txt';
 import { AREA, CITY_CENTER, Game, METRO, MetroKey, REGIONS } from './src/data';
 import { loadDemo, saveDemo, seed } from './src/demo';
 import { MapHandle, MapScreen } from './src/screens/MapScreen';
@@ -77,15 +75,13 @@ function Screen({ on, children }: { on: boolean; children: ReactNode }) {
 
 export default function App() {
   const [loaded] = useFonts({
-    Archivo_400Regular,
-    Archivo_500Medium,
-    Archivo_600SemiBold,
-    Archivo_700Bold,
-    Archivo_800ExtraBold,
-    Archivo_900Black,
-    JetBrainsMono_400Regular,
-    JetBrainsMono_600SemiBold,
-    JetBrainsMono_700Bold,
+    Barlow_400Regular,
+    Barlow_500Medium,
+    Barlow_600SemiBold,
+    Barlow_700Bold,
+    BarlowCondensed_600SemiBold,
+    BarlowCondensed_700Bold,
+    BarlowCondensed_800ExtraBold,
   });
 
   const [tab, setTabState] = useState<Tab>('play');
@@ -376,16 +372,17 @@ export default function App() {
     ? { lat: here.reduce((a, g) => a + g.lat, 0) / here.length, lng: here.reduce((a, g) => a + g.lng, 0) / here.length }
     : CITY_CENTER[metro] ?? { lat: 34.03, lng: -118.45 };
 
-  if (!loaded) return <View style={{ flex: 1, backgroundColor: C.paper }} />;
+  if (!loaded) return <View style={{ flex: 1, backgroundColor: C.screen }} />;
 
   return (
     <SafeAreaProvider>
+      <Dark>
       <SocialProvider>
       <Ctx.Provider value={ctx}>
-        <StatusBar style="dark" />
+        <StatusBar style="light" />
         <HostedFeed onGames={setHosted} onListings={setFresh} onProfile={setProfile} />
         <AuthGate onMetro={setMetro}>
-        <View style={{ flex: 1, backgroundColor: C.paper }}>
+        <View style={{ flex: 1, backgroundColor: C.screen }}>
           <Screen on={tab === 'maps'}>
             <MapScreen ref={mapRef} />
           </Screen>
@@ -416,6 +413,7 @@ export default function App() {
         </AuthGate>
       </Ctx.Provider>
       </SocialProvider>
+      </Dark>
     </SafeAreaProvider>
   );
 }
