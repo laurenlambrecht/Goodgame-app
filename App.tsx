@@ -27,13 +27,23 @@ import { ProfileScreen } from './src/screens/ProfileScreen';
 import { AuthGate } from './src/social/AuthGate';
 import { friendlyError } from './src/social/api';
 import { cancelHosted, HostedGame, hostedId, joinHosted, leaveHosted, reportHosted, toGame, watchHostedGames } from './src/social/games';
+import { watchListings } from './src/social/listingsFeed';
 import { SocialProvider, useSocial } from './src/social/SocialProvider';
+import { Listing, realGames } from './src/listings';
 import { Profile } from './src/social/types';
 import { Actions, AppState, Ctx } from './src/store';
 import { C } from './src/theme';
 
-// Keeps the app's list of hosted games and the signed-in profile up to date.
-function HostedFeed({ onGames, onProfile }: { onGames: (g: HostedGame[]) => void; onProfile: (p: Profile | null) => void }) {
+// Keeps the app's hosted games, fresh real listings and the signed-in profile up to date.
+function HostedFeed({
+  onGames,
+  onListings,
+  onProfile,
+}: {
+  onGames: (g: HostedGame[]) => void;
+  onListings: (l: Listing[]) => void;
+  onProfile: (p: Profile | null) => void;
+}) {
   const { user, profile } = useSocial();
   const uid = user?.uid;
   useEffect(() => onProfile(profile), [profile, onProfile]);
@@ -42,6 +52,11 @@ function HostedFeed({ onGames, onProfile }: { onGames: (g: HostedGame[]) => void
     if (!uid) return;
     return watchHostedGames(onGames);
   }, [uid, onGames]);
+  // Fresh real listings from the daily refresh; the bundled list covers the gap until they load.
+  useEffect(() => {
+    if (!uid) return;
+    return watchListings(onListings);
+  }, [uid, onListings]);
   return null;
 }
 
@@ -78,6 +93,7 @@ export default function App() {
   const [init] = useState(() => seed(demo));
   const [localGames, setGames] = useState(init.games);
   const [hostedRaw, setHosted] = useState<HostedGame[]>([]);
+  const [fresh, setFresh] = useState<Listing[]>([]);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [hosting, setHosting] = useState(false);
   const [score, setScore] = useState(init.score);
@@ -96,7 +112,8 @@ export default function App() {
 
   // Hosted games sit alongside listings and demo games; the ones I'm playing in count as joined.
   const hostedGames = useMemo(() => hostedRaw.map((h) => toGame(h)), [hostedRaw]);
-  const games = useMemo(() => [...localGames, ...hostedGames], [localGames, hostedGames]);
+  const listingGames = useMemo(() => realGames(Date.now(), fresh), [fresh]);
+  const games = useMemo(() => [...localGames, ...listingGames, ...hostedGames], [localGames, listingGames, hostedGames]);
   const joined = useMemo(() => {
     const j = new Set(localJoined);
     if (profile) hostedGames.forEach((g) => g.hosted?.players.includes(profile.uid) && j.add(g.id));
@@ -366,7 +383,7 @@ export default function App() {
       <SocialProvider>
       <Ctx.Provider value={ctx}>
         <StatusBar style="dark" />
-        <HostedFeed onGames={setHosted} onProfile={setProfile} />
+        <HostedFeed onGames={setHosted} onListings={setFresh} onProfile={setProfile} />
         <AuthGate onMetro={setMetro}>
         <View style={{ flex: 1, backgroundColor: C.paper }}>
           <Screen on={tab === 'maps'}>

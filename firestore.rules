@@ -127,6 +127,12 @@ service cloud.firestore {
       allow delete: if signedIn() && me() == resource.data.host;
     }
 
+    // Real games found by the daily refresh (scripts/refresh-listings). It writes with an admin key, which skips
+    // these rules; players can only read.
+    match /listings/{lid} {
+      allow read: if signedIn();
+    }
+
     // Reports about hosted games. Players can file one; only the Firebase console can read them.
     match /reports/{rid} {
       allow create: if signedIn()

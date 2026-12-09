@@ -1,0 +1,14 @@
+{
+  "name": "goodgame-refresh-listings",
+  "private": true,
+  "type": "module",
+  "description": "Daily job that refreshes GoodGame's real game listings in Firestore.",
+  "scripts": {
+    "start": "node index.mjs",
+    "dry-run": "node index.mjs --dry-run"
+  },
+  "engines": { "node": ">=20" },
+  "dependencies": {
+    "firebase-admin": "^13.0.0"
+  }
+}

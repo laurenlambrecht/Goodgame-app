@@ -8,7 +8,7 @@ const tzOf = (m: MetroKey) => TZ[m] ?? 'America/Los_Angeles';
 // Real games and leagues around LA, Claremont, Austin and Miami, picked by hand from public listings (Volo Sports, Meetup).
 // Players sign up on the organizer's own site: the Join button opens `url`.
 // Times carry their city's UTC offset. Checked 2026-12-08; listings drop off on their own once they're over.
-type Listing = {
+export type Listing = {
   id: string;
   // City; Los Angeles when left out.
   m?: MetroKey;
@@ -103,10 +103,13 @@ export const LISTINGS: Listing[] = [
   { id: 'mu-atx-pickleland-1211', m: 'ATX', sport: 'Pickleball', title: 'Afrobeats Pickleball Night', place: 'Pickleland, Pflugerville', lat: 30.4905, lng: -97.5545, start: '2026-12-11T20:00:00-06:00', level: 'All levels', price: '$15', source: 'Meetup', url: 'https://www.meetup.com/north-austin-pickleball-community-at-pickleland/events/317537529/' },
 ];
 
-// Listings still worth showing at `now`, as games, soonest first.
-export function realGames(now = Date.now()): Game[] {
+// Listings still worth showing at `now`, as games, soonest first. `fresh` are the listings the daily refresh
+// stored in Firestore; bundled ones are kept only when no fresh listing has the same sign-up link.
+export function realGames(now = Date.now(), fresh: Listing[] = []): Game[] {
   const out: (Game & { at: number })[] = [];
-  for (const l of LISTINGS) {
+  const freshUrls = new Set(fresh.map((l) => l.url));
+  const all = [...fresh, ...LISTINGS.filter((l) => !freshUrls.has(l.url))];
+  for (const l of all) {
     let at = Date.parse(l.start);
     if (l.closes) {
       // Leagues stay up until sign-ups close.
