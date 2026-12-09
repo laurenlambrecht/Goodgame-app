@@ -202,6 +202,7 @@ export function MapScreen({ ref }: { ref?: Ref<MapHandle> }) {
                   key={'cl-' + c.key}
                   coordinate={c.at}
                   anchor={{ x: 0.5, y: 0.5 }}
+                  zIndex={20}
                   onPress={() => {
                     lastMarkerTap.current = Date.now();
                     const pts = s.games.filter((g) => c.ids.includes(g.id)).map((g) => ({ latitude: g.lat, longitude: g.lng }));
@@ -353,6 +354,10 @@ export function MapScreen({ ref }: { ref?: Ref<MapHandle> }) {
               <Txt mono w={700} size={11}>12</Txt>
             </View>
             <Txt size={12} w={600}>= spots left</Txt>
+          </View>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+            <View style={{ width: 22, height: 22, borderRadius: 11, borderWidth: 1.5, borderColor: C.paper }} />
+            <Txt size={12} w={600}>= see sign-up page</Txt>
           </View>
           {legendSports.map((sp) => (
             <View key={sp} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
