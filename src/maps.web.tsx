@@ -205,7 +205,7 @@ export default class MapView extends Component<Props, View2> {
         {this.state.w ? <Outline {...this.state} /> : null}
         {this.state.w ? <Tiles {...this.state} /> : null}
         <Text style={{ position: 'absolute', left: 6, bottom: 2, fontSize: 9, color: '#555', backgroundColor: 'rgba(255,255,255,.7)', paddingHorizontal: 3 }}>
-          © OpenStreetMap contributors © CARTO
+          © OpenStreetMap contributors
         </Text>
         <Pressable style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }} onPress={(e: any) => onPress?.({ nativeEvent: { coordinate: this.at(e.nativeEvent?.locationX ?? this.state.w / 2, e.nativeEvent?.locationY ?? this.state.h / 2) } })} />
         <Ctx.Provider value={this.state}>{this.state.w ? children : null}</Ctx.Provider>
@@ -235,17 +235,12 @@ function Tiles({ r, w, h }: View2) {
       out.push(
         <img
           key={`${z}/${x}/${y}`}
-          src={`https://${'abcd'[(tx + y) % 4]}.basemaps.cartocdn.com/rastertiles/voyager/${z}/${tx}/${y}@2x.png`}
+          src={`https://tile.openstreetmap.org/${z}/${tx}/${y}.png`}
           alt=""
           draggable={false}
           // if a tile can't load, the built-in outline shows through
-          onError={(e) => {
-            // CARTO first (sharp on phones), then OpenStreetMap; if both fail the built-in outline shows through.
-            const img = e.target as HTMLImageElement;
-            if (img.src.includes('cartocdn')) img.src = `https://tile.openstreetmap.org/${z}/${tx}/${y}.png`;
-            else img.style.visibility = 'hidden';
-          }}
-          style={{ position: 'absolute', left: x * size - left, top: y * size - top, width: size + 0.5, height: size + 0.5, filter: 'saturate(.8)' }}
+          onError={(e) => ((e.target as HTMLImageElement).style.visibility = 'hidden')}
+          style={{ position: 'absolute', left: x * size - left, top: y * size - top, width: size + 0.5, height: size + 0.5, filter: 'saturate(.45) brightness(1.06) contrast(.92)' }}
         />,
       );
     }
