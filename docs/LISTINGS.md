@@ -7,7 +7,7 @@ payments for these.
 ## Where they come from
 
 1. **Daily refresh (main source).** `scripts/refresh-listings` runs every morning on GitHub Actions
-   (`.github/workflows/refresh-listings.yml`, 12:00 UTC). For Los Angeles, Claremont, Austin and Miami it:
+   (`.github/workflows/refresh-listings.yml`, 12:00 UTC). For Los Angeles, Claremont, San Francisco, Austin and Miami it:
    - finds upcoming pickups and leagues on **Volo** (pickups and leagues pages) and **Meetup** (searches for
      pickup soccer, pickup basketball, volleyball and pickleball, then each event's page for the venue);
    - saves them to Firestore `listings/{id}`, which the app reads live, so no new app build is needed;

@@ -81,6 +81,7 @@ export const AREA: Record<AreaKey, { name: string; full: string; b: [[number, nu
 // Where the Host a game map opens for a city with no games yet.
 export const CITY_CENTER: Partial<Record<MetroKey, { lat: number; lng: number }>> = {
   CLA: { lat: 34.1015, lng: -117.709 },
+  SF: { lat: 37.7749, lng: -122.4194 },
   ATX: { lat: 30.2672, lng: -97.7431 },
   MIA: { lat: 25.7617, lng: -80.1918 },
 };
