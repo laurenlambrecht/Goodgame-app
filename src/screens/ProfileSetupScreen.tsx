@@ -8,6 +8,7 @@ import { Pill } from '../components/Pill';
 import { Eyebrow, Txt } from '../components/Txt';
 import { METRO, MetroKey, Sport, SPORT } from '../data';
 import { deleteAccount, friendlyError, refreshPerson, saveProfile, signOut } from '../social/api';
+import { pickPhoto, PhotoSource, savePhoto, usePhoto } from '../social/photos';
 import { useSocial } from '../social/SocialProvider';
 import { Profile, USERNAME_RE } from '../social/types';
 import { C } from '../theme';
@@ -25,6 +26,10 @@ export function ProfileSetupScreen({ mode = 'setup', onDone }: { mode?: 'setup' 
   const [sports, setSports] = useState<Sport[]>(profile?.sports ?? []);
   const [color, setColor] = useState(profile?.color ?? C.g);
   const [bio, setBio] = useState(profile?.bio ?? '');
+  const savedPhoto = usePhoto(user?.uid);
+  // undefined = unchanged, null = removed, string = new photo
+  const [photo, setPhoto] = useState<string | null | undefined>(undefined);
+  const shownPhoto = photo === undefined ? savedPhoto : photo;
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
 
@@ -39,6 +44,7 @@ export function ProfileSetupScreen({ mode = 'setup', onDone }: { mode?: 'setup' 
     const p: Profile = { uid: user.uid, displayName: name.trim(), username: uname, metro, sports, color, bio };
     try {
       await saveProfile(p, profile?.username);
+      if (photo !== undefined) await savePhoto(user.uid, photo);
       if (profile) refreshPerson(p, friendships, groups);
       onDone?.();
     } catch (e) {
@@ -47,6 +53,23 @@ export function ProfileSetupScreen({ mode = 'setup', onDone }: { mode?: 'setup' 
       setBusy(false);
     }
   };
+
+  const choose = async (from: PhotoSource) => {
+    try {
+      const d = await pickPhoto(from);
+      if (d) setPhoto(d);
+    } catch (e) {
+      Alert.alert('Couldn’t add photo', friendlyError(e));
+    }
+  };
+
+  const changePhoto = () =>
+    Alert.alert('Profile picture', undefined, [
+      { text: 'Choose from library', onPress: () => choose('library') },
+      { text: 'Take a photo', onPress: () => choose('camera') },
+      ...(shownPhoto ? [{ text: 'Remove photo', style: 'destructive' as const, onPress: () => setPhoto(null) }] : []),
+      { text: 'Cancel', style: 'cancel' as const },
+    ]);
 
   const confirmDelete = () => {
     if (!profile) return;
@@ -82,10 +105,18 @@ export function ProfileSetupScreen({ mode = 'setup', onDone }: { mode?: 'setup' 
         </View>
 
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
-          <Avatar name={name || '?'} color={color} size={64} />
+          <Pressable onPress={changePhoto} accessibilityRole="button" accessibilityLabel="Change profile picture">
+            <Avatar name={name || '?'} color={color} size={72} photo={shownPhoto} />
+            <View style={{ position: 'absolute', right: -2, bottom: -2, width: 26, height: 26, borderRadius: 13, backgroundColor: C.white, borderWidth: 2, borderColor: C.ink, alignItems: 'center', justifyContent: 'center' }}>
+              <Txt w={900} size={14}>{shownPhoto ? '✎' : '+'}</Txt>
+            </View>
+          </Pressable>
           <View style={{ flex: 1 }}>
             <Txt w={900} size={26} style={{ letterSpacing: -0.6 }} numberOfLines={1}>{name.trim() || 'Your name'}</Txt>
             <Txt size={14} color={C.mute}>@{uname || 'username'} · {METRO[metro][0]}</Txt>
+            <Pressable onPress={changePhoto} hitSlop={6}>
+              <Txt w={700} size={14} color={C.gd}>{shownPhoto ? 'Change photo' : 'Add a profile picture'}</Txt>
+            </Pressable>
           </View>
         </View>
 

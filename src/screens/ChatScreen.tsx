@@ -90,7 +90,7 @@ export function ChatScreen({ groupId, onClose }: { groupId: string; onClose: () 
           ListHeaderComponent={<Eyebrow color={C.mute}>In this chat</Eyebrow>}
           renderItem={({ item: p }) => (
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-              <Avatar name={p.name} color={p.color} size={34} />
+              <Avatar name={p.name} color={p.color} size={34} uid={p.uid} />
               <Txt w={700} style={{ flex: 1 }}>{p.name}{p.uid === profile.uid ? ' (you)' : ''}</Txt>
               <Txt size={13} color={C.mute}>@{p.username}</Txt>
             </View>
@@ -101,7 +101,7 @@ export function ChatScreen({ groupId, onClose }: { groupId: string; onClose: () 
               {notIn.length ? (
                 notIn.map(({ p }) => (
                   <View key={p.uid} style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-                    <Avatar name={p.name} color={p.color} size={34} />
+                    <Avatar name={p.name} color={p.color} size={34} uid={p.uid} />
                     <Txt w={700} style={{ flex: 1 }}>{p.name}</Txt>
                     <Chunky depth={3} radius={10} height={34} onPress={() => addToGroup(groupId, [p]).catch((e) => Alert.alert('Couldn’t add', friendlyError(e)))} faceStyle={{ paddingHorizontal: 14 }}>
                       <Txt w={800} size={14}>Add</Txt>

@@ -1,6 +1,6 @@
 import { C } from './theme';
 
-export type Sport = 'Basketball' | 'Soccer' | 'Volleyball' | 'Pickleball';
+export type Sport = 'Basketball' | 'Soccer' | 'Volleyball' | 'Pickleball' | 'Tennis';
 export type MetroKey = 'LA' | 'CLA' | 'SD' | 'OC' | 'SF' | 'SJ' | 'OAK' | 'CHI' | 'EVN' | 'ATX' | 'MIA';
 export type AreaKey = 'US' | 'SoCal' | 'NorCal' | 'Chicago' | 'Austin' | 'Miami';
 export type RegionKey = Exclude<AreaKey, 'US'>;
@@ -32,6 +32,7 @@ export const SPORT: Record<Sport, [string, string]> = {
   Soccer: [C.g, C.gt],
   Volleyball: [C.b, C.bt],
   Pickleball: [C.y, C.yt],
+  Tennis: [C.t, C.tt],
 };
 
 // Sample games shown only in demo mode (see src/demo.ts).

@@ -122,6 +122,7 @@ export async function deleteAccount(p: Profile, friendships: Friendship[], group
   const b = writeBatch(db);
   b.delete(doc(db, 'users', p.uid));
   b.delete(doc(db, 'usernames', p.username));
+  b.delete(doc(db, 'avatars', p.uid));
   await b.commit();
   if (auth.currentUser) await deleteUser(auth.currentUser);
 }

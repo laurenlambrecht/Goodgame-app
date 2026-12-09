@@ -32,10 +32,10 @@ function SecHd({ title, right }: { title: string; right?: ReactNode }) {
   );
 }
 
-function PersonRow({ name, sub, color, right, onLongPress }: { name: string; sub: string; color: string; right?: ReactNode; onLongPress?: () => void }) {
+function PersonRow({ uid, name, sub, color, right, onLongPress }: { uid: string; name: string; sub: string; color: string; right?: ReactNode; onLongPress?: () => void }) {
   return (
     <Pressable onLongPress={onLongPress} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: C.white, borderWidth: 2, borderColor: C.ink, borderRadius: 16, padding: 12 }}>
-      <Avatar name={name} color={color} size={38} />
+      <Avatar name={name} color={color} size={38} uid={uid} />
       <View style={{ flex: 1, gap: 1 }}>
         <Txt w={700} numberOfLines={1}>{name}</Txt>
         <Txt size={13} color={C.mute} numberOfLines={1}>{sub}</Txt>
@@ -132,6 +132,7 @@ export function CrewScreen() {
                 return (
                   <PersonRow
                     key={p.uid}
+                    uid={p.uid}
                     name={p.displayName}
                     color={p.color}
                     sub={`@${p.username}${p.sports?.length ? ' · ' + p.sports.join(', ') : ''}`}
@@ -154,6 +155,7 @@ export function CrewScreen() {
               {incoming.map(({ f, p }) => (
                 <PersonRow
                   key={f.id}
+                  uid={p.uid}
                   name={p.name}
                   color={p.color}
                   sub={`@${p.username} wants to be friends`}
@@ -193,13 +195,13 @@ export function CrewScreen() {
         <View style={{ gap: 10, paddingHorizontal: 22 }}>
           {friends.length ? (
             friends.map(({ f, p }) => (
-              <PersonRow key={f.id} name={p.name} color={p.color} sub={`@${p.username}`} onLongPress={() => confirmRemove(f.id, p.name, false)} />
+              <PersonRow key={f.id} uid={p.uid} name={p.name} color={p.color} sub={`@${p.username}`} onLongPress={() => confirmRemove(f.id, p.name, false)} />
             ))
           ) : (
             <Txt size={14} color={C.mute}>No friends yet. Search for a username above to add someone.</Txt>
           )}
           {outgoing.map(({ f, p }) => (
-            <PersonRow key={f.id} name={p.name} color={p.color} sub={`@${p.username} · request sent`} right={<SmallBtn label="Cancel" onPress={() => confirmRemove(f.id, p.name, true)} />} />
+            <PersonRow key={f.id} uid={p.uid} name={p.name} color={p.color} sub={`@${p.username} · request sent`} right={<SmallBtn label="Cancel" onPress={() => confirmRemove(f.id, p.name, true)} />} />
           ))}
           {friends.length ? <Eyebrow color={C.tabMute}>Press and hold a friend to remove them</Eyebrow> : null}
         </View>

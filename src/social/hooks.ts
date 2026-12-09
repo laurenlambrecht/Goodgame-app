@@ -26,7 +26,7 @@ export function useFriends() {
 // Who to show as "you": the sample player in demo mode, else the signed-in profile.
 export function useMe(demo: boolean) {
   const { profile } = useSocial();
-  if (demo) return { name: 'Asher', initial: 'A', handle: '@asher', color: '#56d57b' };
-  if (profile) return { name: profile.displayName, initial: profile.displayName[0]?.toUpperCase() ?? '?', handle: `@${profile.username}`, color: profile.color };
-  return { name: 'You', initial: '?', handle: 'New player', color: '#56d57b' };
+  if (demo) return { uid: null, name: 'Asher', initial: 'A', handle: '@asher', color: '#56d57b' };
+  if (profile) return { uid: profile.uid, name: profile.displayName, initial: profile.displayName[0]?.toUpperCase() ?? '?', handle: `@${profile.username}`, color: profile.color };
+  return { uid: null, name: 'You', initial: '?', handle: 'New player', color: '#56d57b' };
 }

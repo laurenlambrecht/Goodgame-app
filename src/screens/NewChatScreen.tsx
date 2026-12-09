@@ -73,7 +73,7 @@ export function NewChatScreen({ onClose, onCreated }: { onClose: () => void; onC
                   onPress={() => setPicked((s) => { const n = new Set(s); if (on) n.delete(p.uid); else n.add(p.uid); return n; })}
                   style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 10, borderRadius: 14, borderWidth: 2, borderColor: C.ink, backgroundColor: on ? C.gt : C.white }}
                 >
-                  <Avatar name={p.name} color={p.color} size={34} />
+                  <Avatar name={p.name} color={p.color} size={34} uid={p.uid} />
                   <View style={{ flex: 1 }}>
                     <Txt w={700}>{p.name}</Txt>
                     <Txt size={13} color={C.mute}>@{p.username}</Txt>
