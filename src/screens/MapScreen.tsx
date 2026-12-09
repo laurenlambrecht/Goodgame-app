@@ -87,54 +87,64 @@ export function MapScreen({ ref }: { ref?: Ref<MapHandle> }) {
     );
   }, [q, s.games, sports, kinds]);
 
-  const legendSports = useMemo(() => (Object.keys(SPORT) as Sport[]).filter((sp) => visible.some((g) => g.sport === sp)), [visible]);
   const zoomedOut = region.longitudeDelta > PILL_LNG_DELTA;
   const ppd = W / region.longitudeDelta; // screen points per degree of longitude
 
-  // Pin positions. Pins sit at their real venue. Only pins that would overlap on screen are grouped:
-  // a small group fans out around its spot, and a big group shows as one count bubble until you zoom in.
+  // Pin positions. Pins sit at their real venue. Anything that would touch on screen merges into one
+  // "N games" pill (repeated until nothing touches), so the map never shows a pile of overlapping dots.
+  // At street level a group that still shares one spot fans out instead, so every game can be tapped.
   const layout = useMemo(() => {
     const pos: Record<string, LL> = {};
     const labels: { k: MetroKey; at: LL }[] = [];
     const clusters: { key: string; n: number; at: LL; ids: string[] }[] = [];
     if (zoomedOut) return { pos, labels, clusters };
-    const deep = region.longitudeDelta < 0.03; // street level: always fan out
+    const deep = region.longitudeDelta < 0.03; // street level
+    const cos = Math.cos((region.latitude * Math.PI) / 180);
+    const toLL = (x: number, y: number): LL => ({ latitude: (-y * cos) / ppd, longitude: x / ppd });
+    const PIN = 22; // half a pin, plus a little air
+    const half = (n: number) => (n === 1 ? { w: PIN, h: PIN } : { w: 26 + String(n).length * 5 + 22, h: 21 });
+    type Grp = { x: number; y: number; gs: Game[] };
+    let groups: Grp[] = visible.map((g) => ({ x: g.lng * ppd, y: (-g.lat * ppd) / cos, gs: [g] }));
+    for (let merged = true; merged; ) {
+      merged = false;
+      outer: for (let i = 0; i < groups.length; i++) {
+        for (let j = i + 1; j < groups.length; j++) {
+          const a = groups[i];
+          const b = groups[j];
+          const ha = half(a.gs.length);
+          const hb = half(b.gs.length);
+          if (Math.abs(a.x - b.x) < ha.w + hb.w && Math.abs(a.y - b.y) < ha.h + hb.h) {
+            const n = a.gs.length + b.gs.length;
+            groups[i] = { x: (a.x * a.gs.length + b.x * b.gs.length) / n, y: (a.y * a.gs.length + b.y * b.gs.length) / n, gs: [...a.gs, ...b.gs] };
+            groups.splice(j, 1);
+            merged = true;
+            break outer;
+          }
+        }
+      }
+    }
+    groups.forEach((grp, gi) => {
+      const n = grp.gs.length;
+      if (n === 1) {
+        const g = grp.gs[0];
+        pos[g.id] = { latitude: g.lat, longitude: g.lng };
+      } else if (deep) {
+        grp.gs.forEach((g, i) => {
+          const r = n <= 6 ? Math.max(30, (n * 52) / (2 * Math.PI)) : 30 * Math.sqrt(i + 0.5);
+          const t = n <= 6 ? (i / n) * 2 * Math.PI - Math.PI / 2 : i * 2.4;
+          pos[g.id] = toLL(grp.x + r * Math.cos(t), grp.y + r * Math.sin(t));
+        });
+      } else clusters.push({ key: `${gi}-${grp.gs[0].id}`, n, at: toLL(grp.x, grp.y), ids: grp.gs.map((g) => g.id) });
+    });
     (Object.keys(METRO) as MetroKey[]).forEach((k) => {
       const gs = visible.filter((g) => g.m === k);
       if (!gs.length) return;
-      const cos = Math.cos((gs[0].lat * Math.PI) / 180);
-      const toLL = (x: number, y: number): LL => ({ latitude: (-y * cos) / ppd, longitude: x / ppd });
-      // Greedy grouping in screen points: a pin joins the first group whose center is within one pin width.
-      const groups: { x: number; y: number; gs: Game[] }[] = [];
-      gs.forEach((g) => {
-        const x = g.lng * ppd;
-        const y = (-g.lat * ppd) / cos;
-        const grp = groups.find((o) => Math.hypot(o.x - x, o.y - y) < 40);
-        if (!grp) return groups.push({ x, y, gs: [g] });
-        grp.x = (grp.x * grp.gs.length + x) / (grp.gs.length + 1);
-        grp.y = (grp.y * grp.gs.length + y) / (grp.gs.length + 1);
-        grp.gs.push(g);
-      });
-      groups.forEach((grp, gi) => {
-        const n = grp.gs.length;
-        if (n === 1) {
-          const g = grp.gs[0];
-          pos[g.id] = { latitude: g.lat, longitude: g.lng };
-        } else if (n <= 4 || deep) {
-          // Spiral out from the shared spot so pins don't overlap (a ring for small groups).
-          grp.gs.forEach((g, i) => {
-            const r = n <= 4 ? Math.max(30, (n * 52) / (2 * Math.PI)) : 30 * Math.sqrt(i + 0.5);
-            const t = n <= 4 ? (i / n) * 2 * Math.PI - Math.PI / 2 : i * 2.4;
-            pos[g.id] = toLL(grp.x + r * Math.cos(t), grp.y + r * Math.sin(t));
-          });
-        } else clusters.push({ key: `${k}-${gi}`, n, at: toLL(grp.x, grp.y), ids: grp.gs.map((g) => g.id) });
-      });
-      const top = Math.max(...gs.map((g) => pos[g.id]?.latitude ?? g.lat));
+      const top = Math.max(...gs.map((g) => g.lat));
       const cx = gs.reduce((a, g) => a + g.lng, 0) / gs.length;
-      labels.push({ k, at: { latitude: top + (26 * cos) / ppd, longitude: cx } });
+      labels.push({ k, at: { latitude: top + (30 * cos) / ppd, longitude: cx } });
     });
     return { pos, labels, clusters };
-  }, [visible, zoomedOut, ppd, region.longitudeDelta]);
+  }, [visible, zoomedOut, ppd, region.longitudeDelta, region.latitude]);
 
   const pills = useMemo(
     () =>
@@ -317,6 +327,7 @@ export function MapScreen({ ref }: { ref?: Ref<MapHandle> }) {
                 ))}
               </View>
             </View>
+            <Txt size={12} color={C.mute}>Pin color is the sport. The number on a pin is spots left.</Txt>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
               <Pressable onPress={() => { setSports(new Set()); setKinds(new Set()); }} hitSlop={8}>
                 <Txt w={700} size={14} color={filtered ? C.paper : C.mute}>Clear all</Txt>
@@ -344,29 +355,6 @@ export function MapScreen({ ref }: { ref?: Ref<MapHandle> }) {
         <LocateIcon color={C.paper} />
       </Chunky>
 
-      {!zoomedOut && !sel && !filterOpen && visible.length ? (
-        <View
-          pointerEvents="none"
-          style={{ position: 'absolute', left: 14, bottom: 116 + Math.max(0, insets.bottom - 34), right: 76, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 12, rowGap: 6, backgroundColor: C.card, borderWidth: 1, borderColor: C.edge, borderRadius: 18, paddingVertical: 9, paddingHorizontal: 14 }}
-        >
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-            <View style={{ width: 22, height: 22, borderRadius: 11, borderWidth: 1.5, borderColor: C.paper, alignItems: 'center', justifyContent: 'center' }}>
-              <Txt mono w={700} size={11}>12</Txt>
-            </View>
-            <Txt size={12} w={600}>= spots left</Txt>
-          </View>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-            <View style={{ width: 22, height: 22, borderRadius: 11, borderWidth: 1.5, borderColor: C.paper }} />
-            <Txt size={12} w={600}>= see sign-up page</Txt>
-          </View>
-          {legendSports.map((sp) => (
-            <View key={sp} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-              <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: SPORT[sp][0] }} />
-              <Txt size={12} w={600}>{sp}</Txt>
-            </View>
-          ))}
-        </View>
-      ) : null}
 
       {s.games.length ? null : (
         <View

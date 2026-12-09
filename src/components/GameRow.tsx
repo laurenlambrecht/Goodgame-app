@@ -21,17 +21,17 @@ export function GameRow({ g, subtitle, right }: { g: Game; subtitle: string; rig
         borderWidth: 1,
         borderColor: C.edge,
         borderRadius: 22,
-        paddingVertical: 12,
-        paddingHorizontal: 14,
+        paddingVertical: 16,
+        paddingHorizontal: 16,
       }}
     >
-      <View style={{ width: 54, height: 54, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: SPORT[g.sport][0] }}>
+      <View style={{ width: 52, height: 52, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: SPORT[g.sport][0] }}>
         <Light>
           <Txt mono w={700} size={10} style={{ letterSpacing: 0.8, textTransform: 'uppercase' }}>{g.day}</Txt>
           <Txt w={900} size={g.time.length > 4 ? 16 : 20} style={{ lineHeight: 22 }}>{g.time}</Txt>
         </Light>
       </View>
-      <View style={{ flex: 1, gap: 3, minWidth: 0 }}>
+      <View style={{ flex: 1, gap: 4, minWidth: 0 }}>
         <Txt w={700} size={16} numberOfLines={1}>{g.title}</Txt>
         <Txt size={13} color={C.mute} numberOfLines={1}>{subtitle}</Txt>
         <Who g={g} />
@@ -51,7 +51,7 @@ function Who({ g }: { g: Game }) {
   const going = host ? (others > 0 ? `${host} +${others}` : host) : g.cap && g.have > 0 ? `${g.have} going` : null;
   if (!going && left == null && !friendly(g.level)) return null;
   return (
-    <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 8, rowGap: 4, marginTop: 2 }}>
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 5, rowGap: 4, marginTop: 2 }}>
       {going || left != null ? (
         <Txt size={12} color={C.mute}>
           {going}
@@ -59,13 +59,7 @@ function Who({ g }: { g: Game }) {
           {left != null ? <Txt size={12} w={700} color={left ? C.teal : C.miss}>{left ? `${left} left` : 'Full'}</Txt> : null}
         </Txt>
       ) : null}
-      {friendly(g.level) ? (
-        <View style={{ backgroundColor: C.g, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2 }}>
-          <Light>
-            <Txt w={700} size={11}>Beginner friendly</Txt>
-          </Light>
-        </View>
-      ) : null}
+      {friendly(g.level) ? <Txt size={12} color={C.mute}>{going || left != null ? '· ' : ''}Beginner friendly</Txt> : null}
     </View>
   );
 }
