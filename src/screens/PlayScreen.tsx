@@ -37,11 +37,11 @@ function Ball() {
   const line = { position: 'absolute' as const, backgroundColor: C.ink };
   return (
     <View style={{ paddingBottom: 4 }}>
-      <View style={{ position: 'absolute', top: 4, left: 0, right: 0, bottom: 0, borderRadius: 32, backgroundColor: C.gd }} />
-      <View style={{ width: 64, height: 64, borderRadius: 32, backgroundColor: C.g, alignItems: 'center', justifyContent: 'center' }}>
-        <View style={{ width: 34, height: 34, borderRadius: 17, borderWidth: 3, borderColor: C.ink, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' }}>
-          <View style={[line, { width: 3, height: 34 }]} />
-          <View style={[line, { height: 3, width: 34 }]} />
+      <View style={{ position: 'absolute', top: 4, left: 0, right: 0, bottom: 0, borderRadius: 22, backgroundColor: C.gd }} />
+      <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: C.g, alignItems: 'center', justifyContent: 'center' }}>
+        <View style={{ width: 24, height: 24, borderRadius: 12, borderWidth: 2.5, borderColor: C.ink, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' }}>
+          <View style={[line, { width: 2.5, height: 24 }]} />
+          <View style={[line, { height: 2.5, width: 24 }]} />
         </View>
       </View>
     </View>
@@ -50,12 +50,12 @@ function Ball() {
 
 function EmptyNext() {
   return (
-    <View style={{ marginTop: 22, marginHorizontal: 22, backgroundColor: C.card, borderWidth: 1, borderColor: C.edge, borderRadius: 26, padding: 18, flexDirection: 'row', alignItems: 'center', gap: 16 }}>
+    <View style={{ marginTop: 28, marginHorizontal: 22, backgroundColor: C.card, borderWidth: 1, borderColor: C.edge, borderRadius: 22, paddingVertical: 14, paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center', gap: 14 }}>
       <Ball />
-      <View style={{ flex: 1, gap: 3 }}>
+      <View style={{ flex: 1, gap: 2 }}>
         <Eyebrow color={C.eyebrowG}>Your next run</Eyebrow>
-        <Txt w={800} size={24}>Nothing booked — yet</Txt>
-        <Txt size={14} color={C.mute}>{"Grab a spot below and we'll ping you before tip-off."}</Txt>
+        <Txt w={700} size={17}>Nothing booked yet</Txt>
+        <Txt size={13} color={C.mute}>{"Sign up below and we'll remind you."}</Txt>
       </View>
     </View>
   );
@@ -111,7 +111,7 @@ export function PlayScreen() {
 
   return (
     <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingTop: insets.top, paddingBottom: 140 }} showsVerticalScrollIndicator={false}>
-      <View style={{ paddingTop: 10, paddingHorizontal: 22, gap: 14 }}>
+      <View style={{ paddingTop: 14, paddingHorizontal: 22, gap: 10 }}>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
           <View style={{ gap: 1 }}>
             <Txt w={600} size={15}>Good {daypart()}{me.name !== 'You' ? `, ${me.name.split(' ')[0]}` : ''}</Txt>
@@ -119,9 +119,9 @@ export function PlayScreen() {
           </View>
           <ScoreChip />
         </View>
-        <Txt w={900} size={58} style={{ textTransform: 'uppercase', lineHeight: 56 }}>
-          {'Go play\noutside'}
-          <Txt w={900} size={58} color={C.g}>.</Txt>
+        <Txt w={900} size={40} style={{ textTransform: 'uppercase', lineHeight: 42, marginTop: 6 }}>
+          {'Go play outside'}
+          <Txt w={900} size={40} color={C.g}>.</Txt>
         </Txt>
         {tonight ? (
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
@@ -133,8 +133,8 @@ export function PlayScreen() {
 
       <NextCard />
 
-      <View style={{ paddingTop: 26, paddingHorizontal: 22, paddingBottom: 12, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-        <Txt w={900} size={26} style={{ textTransform: 'uppercase' }}>Runs near you</Txt>
+      <View style={{ paddingTop: 36, paddingHorizontal: 22, paddingBottom: 14, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+        <Txt w={900} size={22} style={{ textTransform: 'uppercase' }}>Runs near you</Txt>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
           <Pressable onPress={() => act.setTab('maps')} style={{ borderBottomWidth: 1.5, borderColor: C.g }}>
             <Txt w={700} size={14} color={C.g}>See map</Txt>
@@ -145,7 +145,7 @@ export function PlayScreen() {
         </View>
       </View>
 
-      {inArea.length ? <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingHorizontal: 22, paddingBottom: 14 }}>
+      {inArea.length ? <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingHorizontal: 22, paddingBottom: 18 }}>
         {sports.map((sp) => {
           const on = filter === sp;
           return (
@@ -160,7 +160,7 @@ export function PlayScreen() {
         })}
       </ScrollView> : null}
 
-      <View style={{ gap: 12, paddingHorizontal: 22 }}>
+      <View style={{ gap: 14, paddingHorizontal: 22 }}>
         {list.length ? (
           list.map((g) => (
             <GameRow
