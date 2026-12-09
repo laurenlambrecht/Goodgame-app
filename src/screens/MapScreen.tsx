@@ -156,8 +156,23 @@ export function MapScreen({ ref }: { ref?: Ref<MapHandle> }) {
           n: gs.length,
           at: { latitude: gs.reduce((x, g) => x + g.lat, 0) / gs.length, longitude: gs.reduce((x, g) => x + g.lng, 0) / gs.length },
         };
-      }).filter(Boolean) as { a: RegionKey; n: number; at: LL }[],
-    [visible],
+      })
+        .filter(Boolean)
+        .map((p) => p as { a: RegionKey; n: number; at: LL })
+        .reduce<{ a: RegionKey; n: number; at: LL }[]>((placed, p) => {
+          // Region pills are about 110 x 52 points. Nudge a pill straight up or down until it clears the ones
+          // already placed, so NorCal and SoCal never sit on top of each other at country zoom.
+          const cos = Math.cos((p.at.latitude * Math.PI) / 180);
+          const dLat = (52 * cos) / ppd;
+          let at = p.at;
+          for (let tries = 0; tries < 6; tries++) {
+            const hit = placed.find((o) => Math.abs(o.at.longitude - at.longitude) * ppd < 112 && Math.abs(o.at.latitude - at.latitude) < dLat);
+            if (!hit) break;
+            at = { ...at, latitude: at.latitude < hit.at.latitude ? hit.at.latitude - dLat - 0.0001 : hit.at.latitude + dLat + 0.0001 };
+          }
+          return [...placed, { ...p, at }];
+        }, []),
+    [visible, ppd],
   );
 
   const onMapPress = (e: MapPressEvent) => {
@@ -187,7 +202,7 @@ export function MapScreen({ ref }: { ref?: Ref<MapHandle> }) {
               <Marker
                 key={'pill-' + a}
                 coordinate={at}
-                anchor={a === 'NorCal' ? { x: 0.3, y: 1.15 } : a === 'SoCal' ? { x: 0.3, y: -0.15 } : { x: 0.5, y: 0.5 }}
+                anchor={{ x: 0.5, y: 0.5 }}
                 onPress={() => {
                   lastMarkerTap.current = Date.now();
                   flyArea(a);
