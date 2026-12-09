@@ -4,6 +4,7 @@
 export const CITIES = [
   { m: 'LA', name: 'Los Angeles', tz: 'America/Los_Angeles', center: [34.03, -118.35], radiusKm: 45, volo: 'los-angeles', meetup: ['us--ca--Los Angeles'] },
   { m: 'CLA', name: 'Claremont', tz: 'America/Los_Angeles', center: [34.1, -117.71], radiusKm: 30, meetup: ['us--ca--Claremont', 'us--ca--Pomona', 'us--ca--Rancho Cucamonga'] },
+  { m: 'SF', name: 'San Francisco', tz: 'America/Los_Angeles', center: [37.77, -122.33], radiusKm: 30, volo: 'san-francisco', meetup: ['us--ca--San Francisco', 'us--ca--Oakland'] },
   { m: 'ATX', name: 'Austin', tz: 'America/Chicago', center: [30.33, -97.75], radiusKm: 40, meetup: ['us--tx--Austin'] },
   { m: 'MIA', name: 'Miami', tz: 'America/New_York', center: [25.77, -80.25], radiusKm: 35, volo: 'miami', meetup: ['us--fl--Miami'] },
 ];

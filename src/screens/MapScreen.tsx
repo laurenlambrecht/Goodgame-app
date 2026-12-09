@@ -71,32 +71,50 @@ export function MapScreen({ ref }: { ref?: Ref<MapHandle> }) {
   const zoomedOut = region.longitudeDelta > PILL_LNG_DELTA;
   const ppd = W / region.longitudeDelta; // screen points per degree of longitude
 
-  // Pin positions: when a metro's pins would overlap, fan them out in a small ring (like the design).
+  // Pin positions. Pins sit at their real venue. Only pins that would overlap on screen are grouped:
+  // a small group fans out around its spot, and a big group shows as one count bubble until you zoom in.
   const layout = useMemo(() => {
     const pos: Record<string, LL> = {};
     const labels: { k: MetroKey; at: LL }[] = [];
-    if (zoomedOut) return { pos, labels };
+    const clusters: { key: string; n: number; at: LL; ids: string[] }[] = [];
+    if (zoomedOut) return { pos, labels, clusters };
+    const deep = region.longitudeDelta < 0.03; // street level: always fan out
     (Object.keys(METRO) as MetroKey[]).forEach((k) => {
       const gs = visible.filter((g) => g.m === k);
       if (!gs.length) return;
       const cos = Math.cos((gs[0].lat * Math.PI) / 180);
-      const px = gs.map((g) => ({ x: g.lng * ppd, y: (-g.lat * ppd) / cos }));
-      const cx = px.reduce((a, p) => a + p.x, 0) / px.length;
-      const cy = px.reduce((a, p) => a + p.y, 0) / px.length;
-      const tight = px.some((p, i) => px.some((o, j) => j > i && Math.hypot(p.x - o.x, p.y - o.y) < 44));
-      gs.forEach((g, i) => {
-        if (tight && gs.length > 1) {
-          const t = (i / gs.length) * 2 * Math.PI - Math.PI / 2;
-          const x = cx + 30 * Math.cos(t);
-          const y = cy + 30 * Math.sin(t);
-          pos[g.id] = { latitude: (-y * cos) / ppd, longitude: x / ppd };
-        } else pos[g.id] = { latitude: g.lat, longitude: g.lng };
+      const toLL = (x: number, y: number): LL => ({ latitude: (-y * cos) / ppd, longitude: x / ppd });
+      // Greedy grouping in screen points: a pin joins the first group whose center is within one pin width.
+      const groups: { x: number; y: number; gs: Game[] }[] = [];
+      gs.forEach((g) => {
+        const x = g.lng * ppd;
+        const y = (-g.lat * ppd) / cos;
+        const grp = groups.find((o) => Math.hypot(o.x - x, o.y - y) < 40);
+        if (!grp) return groups.push({ x, y, gs: [g] });
+        grp.x = (grp.x * grp.gs.length + x) / (grp.gs.length + 1);
+        grp.y = (grp.y * grp.gs.length + y) / (grp.gs.length + 1);
+        grp.gs.push(g);
       });
-      const top = Math.max(...gs.map((g) => pos[g.id].latitude));
-      labels.push({ k, at: { latitude: top + (26 * cos) / ppd, longitude: cx / ppd } });
+      groups.forEach((grp, gi) => {
+        const n = grp.gs.length;
+        if (n === 1) {
+          const g = grp.gs[0];
+          pos[g.id] = { latitude: g.lat, longitude: g.lng };
+        } else if (n <= 6 || deep) {
+          // Spiral out from the shared spot so pins don't overlap (a ring for small groups).
+          grp.gs.forEach((g, i) => {
+            const r = n <= 6 ? Math.max(24, (n * 44) / (2 * Math.PI)) : 26 * Math.sqrt(i + 0.5);
+            const t = n <= 6 ? (i / n) * 2 * Math.PI - Math.PI / 2 : i * 2.4;
+            pos[g.id] = toLL(grp.x + r * Math.cos(t), grp.y + r * Math.sin(t));
+          });
+        } else clusters.push({ key: `${k}-${gi}`, n, at: toLL(grp.x, grp.y), ids: grp.gs.map((g) => g.id) });
+      });
+      const top = Math.max(...gs.map((g) => pos[g.id]?.latitude ?? g.lat));
+      const cx = gs.reduce((a, g) => a + g.lng, 0) / gs.length;
+      labels.push({ k, at: { latitude: top + (26 * cos) / ppd, longitude: cx } });
     });
-    return { pos, labels };
-  }, [visible, zoomedOut, ppd]);
+    return { pos, labels, clusters };
+  }, [visible, zoomedOut, ppd, region.longitudeDelta]);
 
   const pills = useMemo(
     () =>
@@ -159,7 +177,29 @@ export function MapScreen({ ref }: { ref?: Ref<MapHandle> }) {
                   </View>
                 </Marker>
               )),
-              ...visible.map((g) => {
+              ...layout.clusters.map((c) => (
+                <Marker
+                  key={'cl-' + c.key}
+                  coordinate={c.at}
+                  anchor={{ x: 0.5, y: 0.5 }}
+                  onPress={() => {
+                    lastMarkerTap.current = Date.now();
+                    const pts = s.games.filter((g) => c.ids.includes(g.id)).map((g) => ({ latitude: g.lat, longitude: g.lng }));
+                    const lat = pts.map((p) => p.latitude);
+                    const lng = pts.map((p) => p.longitude);
+                    const span = Math.max(Math.max(...lat) - Math.min(...lat), Math.max(...lng) - Math.min(...lng));
+                    // Zoom in on the group; if its games share one spot, go to street level so they fan out.
+                    flyTo({ latitude: (Math.max(...lat) + Math.min(...lat)) / 2, longitude: (Math.max(...lng) + Math.min(...lng)) / 2 }, Math.max(0.02, span * 2.5));
+                  }}
+                >
+                  <View style={{ padding: 6 }}>
+                    <View style={{ minWidth: 44, height: 44, paddingHorizontal: 8, borderRadius: 22, borderWidth: 2, borderColor: C.ink, backgroundColor: C.white, alignItems: 'center', justifyContent: 'center', shadowColor: C.ink, shadowOffset: { width: 0, height: 3 }, shadowOpacity: 1, shadowRadius: 0 }}>
+                      <Txt mono w={800} size={14} color={C.ink}>{c.n}</Txt>
+                    </View>
+                  </View>
+                </Marker>
+              )),
+              ...visible.filter((g) => layout.pos[g.id] || g.id === sel).map((g) => {
                 const isSel = sel === g.id;
                 const mine = s.joined.has(g.id);
                 return (
