@@ -79,6 +79,9 @@ await t('bob cannot report as alice', assertFails(db('bob').collection('reports'
 await t('bob cannot read reports', assertFails(db('bob').collection('reports').get()));
 await t('alice deletes her game', assertSucceeds(db('alice').doc('games/h1').delete()));
 
+await t('bob reads listings', assertSucceeds(db('bob').collection('listings').where('start', '>=', TS.now()).get()));
+await t('signed-out cannot read listings', assertFails(anon.collection('listings').get()));
+await t('players cannot write listings', assertFails(db('bob').doc('listings/x').set({ title: 'fake' })));
 const d = db('carol'); const b = d.batch(); b.delete(d.doc('users/carol')); b.delete(d.doc('usernames/carol'));
 await t('carol deletes account data', assertSucceeds(b.commit()));
 console.log(`\n${pass} passed, ${fail} failed`);

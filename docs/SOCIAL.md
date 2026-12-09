@@ -40,7 +40,7 @@ App flow: sign up › set up profile (step 2) › app. Profile › Edit changes 
 
 ## Testing the rules
 
-`tests/firestore.rules.test.mjs` checks 56 allow/deny cases against the Firestore emulator (see the comment at its top for how to run it).
+`tests/firestore.rules.test.mjs` checks 59 allow/deny cases against the Firestore emulator (see the comment at its top for how to run it).
 
 ## Hosted games
 
