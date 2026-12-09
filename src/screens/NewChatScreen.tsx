@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from 'react-native';
 import { Avatar } from '../components/Avatar';
 import { Chunky } from '../components/Chunky';
+import { CheckIcon } from '../components/Icons';
 import { Field } from '../components/Field';
 import { Pill } from '../components/Pill';
 import { Eyebrow, Txt } from '../components/Txt';
@@ -78,7 +79,7 @@ export function NewChatScreen({ onClose, onCreated }: { onClose: () => void; onC
                     <Txt w={700}>{p.name}</Txt>
                     <Txt size={13} color={C.mute}>@{p.username}</Txt>
                   </View>
-                  <Txt w={900} size={18}>{on ? '✓' : '+'}</Txt>
+                  {on ? <CheckIcon color={C.g} size={16} /> : <Txt w={900} size={18}>+</Txt>}
                 </Pressable>
               );
             })

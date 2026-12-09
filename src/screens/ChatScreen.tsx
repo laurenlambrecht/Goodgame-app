@@ -3,6 +3,7 @@ import { Alert, FlatList, KeyboardAvoidingView, Platform, Pressable, TextInput, 
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Avatar } from '../components/Avatar';
 import { Chunky } from '../components/Chunky';
+import { ArrowUpIcon, ChevronIcon } from '../components/Icons';
 import { Eyebrow, Light, Txt } from '../components/Txt';
 import { addToGroup, friendlyError, leaveGroup, sendMessage, watchMessages } from '../social/api';
 import { useFriends } from '../social/hooks';
@@ -71,7 +72,10 @@ export function ChatScreen({ groupId, onClose }: { groupId: string; onClose: () 
       <View style={{ paddingTop: 16, paddingHorizontal: 18, paddingBottom: 12, borderBottomWidth: 1, borderColor: C.edge, backgroundColor: C.screen, gap: 6 }}>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
           <Pressable onPress={onClose} hitSlop={10}>
-            <Txt w={700}>‹ Back</Txt>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+              <ChevronIcon color={C.paper} dir="left" size={9} />
+              <Txt w={700}>Back</Txt>
+            </View>
           </Pressable>
           <Pressable onPress={() => setPanel((p) => !p)} hitSlop={10}>
             <Txt w={700}>{panel ? 'Done' : `${g.members.length} players`}</Txt>
@@ -157,7 +161,7 @@ export function ChatScreen({ groupId, onClose }: { groupId: string; onClose: () 
             style={{ flex: 1, maxHeight: 120, minHeight: 42, borderWidth: 1, borderColor: C.edge, borderRadius: 21, backgroundColor: C.card, paddingHorizontal: 16, paddingTop: 11, paddingBottom: 11, fontFamily: font(500), fontSize: 16, color: C.paper }}
           />
           <Chunky depth={3} radius={21} height={42} bg={C.g} shadow={C.gd} border={false} onPress={send} faceStyle={{ width: 42 }}>
-            <Txt w={900} size={20} accessibilityLabel="Send">↑</Txt>
+            <ArrowUpIcon color={C.ink} />
           </Chunky>
         </View>
       )}

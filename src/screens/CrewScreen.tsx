@@ -3,6 +3,7 @@ import { Alert, Modal, Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Avatar } from '../components/Avatar';
 import { Chunky } from '../components/Chunky';
+import { ChevronIcon } from '../components/Icons';
 import { Field } from '../components/Field';
 import { Eyebrow, Light, Txt } from '../components/Txt';
 import { SPORT } from '../data';
@@ -137,7 +138,7 @@ export function CrewScreen() {
                     color={p.color}
                     sub={`@${p.username}${p.sports?.length ? ' · ' + p.sports.join(', ') : ''}`}
                     right={
-                      st === 'friends' ? <SmallBtn label="Friends ✓" /> : st === 'sent' ? <SmallBtn label="Requested" /> : <SmallBtn label={st === 'theyAsked' ? 'Accept' : 'Add'} bg={C.g} onPress={() => add(p)} />
+                      st === 'friends' ? <SmallBtn label="Friends" /> : st === 'sent' ? <SmallBtn label="Requested" /> : <SmallBtn label={st === 'theyAsked' ? 'Accept' : 'Add'} bg={C.g} onPress={() => add(p)} />
                     }
                   />
                 );
@@ -162,7 +163,7 @@ export function CrewScreen() {
                   right={
                     <View style={{ flexDirection: 'row', gap: 6 }}>
                       <SmallBtn label="Accept" bg={C.g} onPress={() => acceptFriend(f.id).catch((e) => act.toast(friendlyError(e)))} />
-                      <SmallBtn label="✕" onPress={() => removeFriendship(f.id).catch((e) => act.toast(friendlyError(e)))} />
+                      <SmallBtn label="Remove" onPress={() => removeFriendship(f.id).catch((e) => act.toast(friendlyError(e)))} />
                     </View>
                   }
                 />
@@ -183,7 +184,7 @@ export function CrewScreen() {
                   <Txt w={700} numberOfLines={1}>{g.title}</Txt>
                   <Txt size={13} color={C.mute} numberOfLines={1}>{g.lastMessage || [g.schedule, g.place].filter(Boolean).join(' · ') || g.sport}</Txt>
                 </View>
-                <Txt w={800} size={18} color={C.mute}>›</Txt>
+                <ChevronIcon color={C.muteD} />
               </Pressable>
             ))
           ) : (

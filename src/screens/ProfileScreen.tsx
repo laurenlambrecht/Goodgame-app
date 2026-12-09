@@ -3,6 +3,7 @@ import { Modal, ScrollView, Switch, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Avatar } from '../components/Avatar';
 import { Chunky } from '../components/Chunky';
+import { CheckIcon, LocateIcon } from '../components/Icons';
 import { GameRow } from '../components/GameRow';
 import { Eyebrow, Txt } from '../components/Txt';
 import { AREA, Hist, METRO } from '../data';
@@ -73,7 +74,7 @@ export function ProfileScreen() {
           <View style={{ paddingBottom: 4 }}>
             <View style={{ position: 'absolute', top: 4, left: 0, right: 0, bottom: 0, borderRadius: 14, backgroundColor: C.gd }} />
             <View style={{ width: 50, height: 50, borderRadius: 14, backgroundColor: C.g, alignItems: 'center', justifyContent: 'center' }}>
-              <Txt w={900} size={26} color={C.ink}>{unlocked ? '★' : 'ϟ'}</Txt>
+              {unlocked ? <CheckIcon color={C.ink} size={22} /> : <LocateIcon color={C.ink} size={22} />}
             </View>
           </View>
           <View>

@@ -39,7 +39,7 @@ export const SPORT: Record<Sport, [string, string]> = {
 export const DEMO_GAMES: Game[] = [
   { id: 'venice', sport: 'Basketball', title: '5v5 Basketball', place: 'Venice Courts', m: 'LA', lat: 33.985, lng: -118.472, day: 'TODAY', time: '7PM', level: 'Intermediate', have: 8, cap: 10 },
   { id: 'smsoc', sport: 'Soccer', title: 'Pickup Soccer', place: 'Santa Monica', m: 'LA', lat: 34.016, lng: -118.496, day: 'SAT', time: '9AM', level: 'All levels', have: 14, cap: 22 },
-  { id: 'panpac', sport: 'Basketball', title: 'Competitive Run ⭐', place: 'Pan Pacific Park', m: 'LA', lat: 34.075, lng: -118.356, day: 'SUN', time: '6PM', level: 'Score 85+', have: 6, cap: 10 },
+  { id: 'panpac', sport: 'Basketball', title: 'Competitive Run', place: 'Pan Pacific Park', m: 'LA', lat: 34.075, lng: -118.356, day: 'SUN', time: '6PM', level: 'Score 85+', have: 6, cap: 10 },
   { id: 'echo', sport: 'Volleyball', title: 'Volleyball 6s', place: 'Echo Park', m: 'LA', lat: 34.073, lng: -118.26, day: 'FRI', time: '8PM', level: 'Intermediate', have: 9, cap: 12 },
   { id: 'mission', sport: 'Volleyball', title: 'Beach Doubles', place: 'Mission Beach', m: 'SD', lat: 32.771, lng: -117.252, day: 'SAT', time: '10AM', level: 'Advanced', have: 3, cap: 4 },
   { id: 'balboa', sport: 'Soccer', title: '7v7 Soccer', place: 'Balboa Park', m: 'SD', lat: 32.731, lng: -117.146, day: 'SUN', time: '4PM', level: 'All levels', have: 10, cap: 14 },
@@ -89,3 +89,13 @@ export const CITY_CENTER: Partial<Record<MetroKey, { lat: number; lng: number }>
 export const REGIONS: RegionKey[] = ['SoCal', 'NorCal', 'Chicago', 'Austin', 'Miami'];
 
 export type Hist = 'ok' | 'late' | 'miss' | null;
+
+export type EventKind = 'pickup' | 'league' | 'tournament';
+
+/** What kind of event a game is, from its listing: Volo league programs and titles naming a league or tournament. */
+export function eventKind(g: Pick<Game, 'id' | 'title' | 'url'>): EventKind {
+  const text = `${g.title} ${g.url ?? ''} ${g.id}`;
+  if (/tournament|tourney|\bcup\b/i.test(text)) return 'tournament';
+  if (/league|volosports\.com\/program|-lg-/i.test(text)) return 'league';
+  return 'pickup';
+}
