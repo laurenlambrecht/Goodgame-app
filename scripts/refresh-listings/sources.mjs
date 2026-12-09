@@ -195,19 +195,23 @@ export function parseMeetupEvent(html, url, city) {
 const KEYWORDS = ['pickup soccer', 'pickup basketball', 'volleyball', 'pickleball open play', 'tennis'];
 
 export async function meetup(city, maxEvents = 40) {
-  const seen = new Map();
+  // One list per keyword, then take from each in turn, so the last keyword isn't crowded out by the cap.
+  const seen = new Set();
+  const byKey = KEYWORDS.map(() => []);
   for (const loc of city.meetup ?? []) {
-    for (const k of KEYWORDS) {
+    for (const [ki, k] of KEYWORDS.entries()) {
       try {
         const html = await get(`https://www.meetup.com/find/?keywords=${encodeURIComponent(k)}&location=${encodeURIComponent(loc)}&source=EVENTS`);
-        for (const e of parseMeetupFind(html)) if (!seen.has(e.url)) seen.set(e.url, e);
+        for (const e of parseMeetupFind(html)) if (!seen.has(e.url)) (seen.add(e.url), byKey[ki].push(e));
       } catch (err) {
         console.warn(`meetup search failed (${city.name}, ${k}): ${err.message}`);
       }
     }
   }
   const out = [];
-  for (const { url } of [...seen.values()].slice(0, maxEvents)) {
+  const picked = [];
+  for (let i = 0; picked.length < maxEvents && byKey.some((l) => i < l.length); i++) for (const l of byKey) if (l[i] && picked.length < maxEvents) picked.push(l[i]);
+  for (const { url } of picked) {
     try {
       const l = parseMeetupEvent(await get(url), url, city);
       if (l) out.push(l);
