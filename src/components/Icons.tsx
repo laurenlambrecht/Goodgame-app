@@ -85,3 +85,15 @@ export function PencilIcon({ color, size = 12 }: { color: string; size?: number 
   );
 }
 
+
+/** Filter: three lines getting shorter, like a funnel. */
+export function FilterIcon({ color, size = 14 }: { color: string; size?: number }) {
+  const bar = { height: 2, borderRadius: 1, backgroundColor: color };
+  return (
+    <View style={{ width: size, height: size * 0.75, justifyContent: 'space-between', alignItems: 'center' }}>
+      <View style={[bar, { width: size }]} />
+      <View style={[bar, { width: size * 0.62 }]} />
+      <View style={[bar, { width: size * 0.25 }]} />
+    </View>
+  );
+}

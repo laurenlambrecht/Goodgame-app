@@ -3,7 +3,7 @@ import { Animated, Dimensions, Easing, Pressable, ScrollView, TextInput, View } 
 import MapView, { MapPressEvent, Marker, Region } from 'react-native-maps';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Chunky } from '../components/Chunky';
-import { CloseIcon, LocateIcon } from '../components/Icons';
+import { CloseIcon, FilterIcon, LocateIcon } from '../components/Icons';
 import { JoinButton } from '../components/JoinButton';
 import { Eyebrow, Light, Txt } from '../components/Txt';
 import { AREA, AreaKey, EventKind, eventKind, Game, METRO, MetroKey, REGIONS, RegionKey, Sport, SPORT } from '../data';
@@ -75,6 +75,7 @@ export function MapScreen({ ref }: { ref?: Ref<MapHandle> }) {
   };
   const sportList = useMemo(() => (Object.keys(SPORT) as Sport[]).filter((sp) => s.games.some((g) => g.sport === sp)), [s.games]);
   const filtered = sports.size + kinds.size > 0;
+  const [filterOpen, setFilterOpen] = useState(false);
 
   const visible = useMemo(() => {
     const t = q.toLowerCase().trim();
@@ -284,6 +285,10 @@ export function MapScreen({ ref }: { ref?: Ref<MapHandle> }) {
           </View>
         </View>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: 8 }}>
+          <Chunky depth={3} radius={999} height={34} bg={filtered || filterOpen ? C.g : C.card} shadow={filtered || filterOpen ? C.gd : C.screen} border={!(filtered || filterOpen)} onPress={() => setFilterOpen((o) => !o)} faceStyle={{ paddingHorizontal: 13, gap: 6 }}>
+            <FilterIcon color={filtered || filterOpen ? C.ink : C.paper} />
+            <Txt w={800} size={13}>{filtered ? `Filter · ${sports.size + kinds.size}` : 'Filter'}</Txt>
+          </Chunky>
           {(Object.keys(AREA) as AreaKey[]).map((k) => {
             const on = area === k;
             return (
@@ -293,16 +298,34 @@ export function MapScreen({ ref }: { ref?: Ref<MapHandle> }) {
             );
           })}
         </ScrollView>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: 6, alignItems: 'center' }}>
-          <FilterChip label="All" on={!filtered} onPress={() => { setSports(new Set()); setKinds(new Set()); }} />
-          {sportList.map((sp) => (
-            <FilterChip key={sp} label={sp} on={sports.has(sp)} color={SPORT[sp][0]} onPress={() => setSports((x) => toggle(x, sp))} />
-          ))}
-          <View style={{ width: 1, height: 20, backgroundColor: C.edge, marginHorizontal: 4 }} />
-          {(['pickup', 'league', 'tournament'] as const).map((k) => (
-            <FilterChip key={k} label={KIND_LABEL[k]} on={kinds.has(k)} onPress={() => setKinds((x) => toggle(x, k))} />
-          ))}
-        </ScrollView>
+        {filterOpen ? (
+          <View style={{ backgroundColor: C.card, borderWidth: 1, borderColor: C.edge, borderRadius: 22, padding: 16, gap: 14 }}>
+            <View style={{ gap: 8 }}>
+              <Eyebrow color={C.mute}>Sport</Eyebrow>
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+                {sportList.map((sp) => (
+                  <FilterChip key={sp} label={sp} on={sports.has(sp)} color={SPORT[sp][0]} onPress={() => setSports((x) => toggle(x, sp))} />
+                ))}
+              </View>
+            </View>
+            <View style={{ gap: 8 }}>
+              <Eyebrow color={C.mute}>Type</Eyebrow>
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+                {(['pickup', 'league', 'tournament'] as const).map((k) => (
+                  <FilterChip key={k} label={KIND_LABEL[k]} on={kinds.has(k)} onPress={() => setKinds((x) => toggle(x, k))} />
+                ))}
+              </View>
+            </View>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+              <Pressable onPress={() => { setSports(new Set()); setKinds(new Set()); }} hitSlop={8}>
+                <Txt w={700} size={14} color={filtered ? C.paper : C.mute}>Clear all</Txt>
+              </Pressable>
+              <Chunky depth={3} radius={999} height={36} bg={C.g} shadow={C.gd} border={false} onPress={() => setFilterOpen(false)} faceStyle={{ paddingHorizontal: 18 }}>
+                <Txt w={800} size={14}>Show {visible.length} {visible.length === 1 ? 'game' : 'games'}</Txt>
+              </Chunky>
+            </View>
+          </View>
+        ) : null}
       </View>
 
       <Chunky
@@ -320,7 +343,7 @@ export function MapScreen({ ref }: { ref?: Ref<MapHandle> }) {
         <LocateIcon color={C.paper} />
       </Chunky>
 
-      {!zoomedOut && !sel && visible.length ? (
+      {!zoomedOut && !sel && !filterOpen && visible.length ? (
         <View
           pointerEvents="none"
           style={{ position: 'absolute', left: 14, bottom: 116 + Math.max(0, insets.bottom - 34), right: 76, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 12, rowGap: 6, backgroundColor: C.card, borderWidth: 1, borderColor: C.edge, borderRadius: 18, paddingVertical: 9, paddingHorizontal: 14 }}
@@ -425,10 +448,10 @@ function FilterChip({ label, on, color, onPress }: { label: string; on: boolean;
       onPress={onPress}
       accessibilityRole="button"
       accessibilityState={{ selected: on }}
-      style={{ height: 30, paddingHorizontal: 11, borderRadius: 999, borderWidth: 1, borderColor: on ? color ?? C.g : C.edge, backgroundColor: on ? color ?? C.g : C.card, flexDirection: 'row', alignItems: 'center', gap: 6 }}
+      style={{ height: 34, paddingHorizontal: 13, borderRadius: 999, borderWidth: 1, borderColor: on ? color ?? C.g : C.edge, backgroundColor: on ? color ?? C.g : C.card, flexDirection: 'row', alignItems: 'center', gap: 6 }}
     >
       {color && !on ? <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: color }} /> : null}
-      <Txt w={700} size={12} color={fg}>{label}</Txt>
+      <Txt w={700} size={13} color={fg}>{label}</Txt>
     </Pressable>
   );
 }
