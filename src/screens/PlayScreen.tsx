@@ -82,12 +82,12 @@ function NextCard() {
       <View style={{ flexDirection: 'row', gap: 10 }}>
         {s.checked ? (
           <Chunky style={{ flex: 1 }} height={48} depth={5} radius={999} bg={C.dark} shadow={C.screen} border={false} locked>
-            <Txt w={800} size={16} color={C.g}>Checked in ✓</Txt>
+            <Txt w={800} size={16} color={C.g}>Checked in</Txt>
             <Txt mono w={600} size={13} color={C.g}>+2</Txt>
           </Chunky>
         ) : (
           <Chunky style={{ flex: 1 }} height={48} depth={5} radius={999} bg={C.g} shadow={C.gd} border={false} onPress={act.checkIn}>
-            <Txt w={800} size={16}>Check in ✓</Txt>
+            <Txt w={800} size={16}>Check in</Txt>
           </Chunky>
         )}
         <Chunky height={48} depth={5} radius={999} bg={C.dark} shadow={C.screen} border={false} onPress={act.openDetails} faceStyle={{ paddingHorizontal: 18 }}>
@@ -140,7 +140,7 @@ export function PlayScreen() {
             <Txt w={700} size={14} color={C.g}>See map</Txt>
           </Pressable>
           <Chunky depth={3} radius={999} height={34} bg={C.g} onPress={act.openHost} faceStyle={{ paddingHorizontal: 12 }}>
-            <Txt w={800} size={14}>＋ Host</Txt>
+            <Txt w={800} size={14}>+ Host</Txt>
           </Chunky>
         </View>
       </View>
@@ -176,7 +176,7 @@ export function PlayScreen() {
           <View style={{ backgroundColor: C.card, borderWidth: 1, borderColor: C.edge, borderStyle: 'dashed', borderRadius: 18, padding: 18, gap: 4 }}>
             <Txt w={700} size={16}>No runs near you yet</Txt>
             <Txt size={14} color={C.mute}>
-              {"Games in your area will show up here. Tap ＋ Host to post your own game, or turn on Demo mode in Profile to see sample games."}
+              {"Games in your area will show up here. Tap + Host to post your own game, or turn on Demo mode in Profile to see sample games."}
             </Txt>
           </View>
         )}

@@ -3,6 +3,7 @@ import { Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, View } fr
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Avatar } from '../components/Avatar';
 import { Chunky } from '../components/Chunky';
+import { PencilIcon } from '../components/Icons';
 import { Field } from '../components/Field';
 import { Pill } from '../components/Pill';
 import { Eyebrow, Txt } from '../components/Txt';
@@ -108,7 +109,7 @@ export function ProfileSetupScreen({ mode = 'setup', onDone }: { mode?: 'setup' 
           <Pressable onPress={changePhoto} accessibilityRole="button" accessibilityLabel="Change profile picture">
             <Avatar name={name || '?'} color={color} size={72} photo={shownPhoto} />
             <View style={{ position: 'absolute', right: -2, bottom: -2, width: 26, height: 26, borderRadius: 13, backgroundColor: C.card, borderWidth: 1, borderColor: C.edge, alignItems: 'center', justifyContent: 'center' }}>
-              <Txt w={900} size={14} color={C.ink}>{shownPhoto ? '✎' : '+'}</Txt>
+              {shownPhoto ? <PencilIcon color={C.ink} /> : <Txt w={900} size={14} color={C.ink}>+</Txt>}
             </View>
           </Pressable>
           <View style={{ flex: 1 }}>

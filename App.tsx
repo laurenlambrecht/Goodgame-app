@@ -30,6 +30,7 @@ import { SocialProvider, useSocial } from './src/social/SocialProvider';
 import { Listing, realGames } from './src/listings';
 import { Profile } from './src/social/types';
 import { Actions, AppState, Ctx } from './src/store';
+import { noEmoji } from './src/text';
 import { C } from './src/theme';
 
 // Keeps the app's hosted games, fresh real listings and the signed-in profile up to date.
@@ -109,7 +110,11 @@ export default function App() {
   // Hosted games sit alongside listings and demo games; the ones I'm playing in count as joined.
   const hostedGames = useMemo(() => hostedRaw.map((h) => toGame(h)), [hostedRaw]);
   const listingGames = useMemo(() => realGames(Date.now(), fresh), [fresh]);
-  const games = useMemo(() => [...localGames, ...listingGames, ...hostedGames], [localGames, listingGames, hostedGames]);
+  // No emoji anywhere in the interface, including titles that come from listings or other players.
+  const games = useMemo(
+    () => [...localGames, ...listingGames, ...hostedGames].map((g) => ({ ...g, title: noEmoji(g.title), place: noEmoji(g.place) })),
+    [localGames, listingGames, hostedGames],
+  );
   const joined = useMemo(() => {
     const j = new Set(localJoined);
     if (profile) hostedGames.forEach((g) => g.hosted?.players.includes(profile.uid) && j.add(g.id));

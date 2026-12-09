@@ -23,7 +23,7 @@ export function JoinButton({ g, joined, onJoin, onLeave }: { g: Game; joined: bo
         onPress={() => openSignup(g)}
         faceStyle={{ paddingHorizontal: 12 }}
       >
-        <Txt w={800} size={14}>Sign up ↗</Txt>
+        <Txt w={800} size={14}>Sign up</Txt>
       </Chunky>
     );
   }
@@ -39,7 +39,7 @@ export function JoinButton({ g, joined, onJoin, onLeave }: { g: Game; joined: bo
       faceStyle={{ paddingHorizontal: 14 }}
     >
       <Txt w={800} size={14}>
-        {hosting ? 'Hosting' : joined ? 'In ✓' : g.hosted && g.have >= g.cap ? 'Full' : 'Join'}
+        {hosting ? 'Hosting' : joined ? 'Joined' : g.hosted && g.have >= g.cap ? 'Full' : 'Join'}
       </Txt>
     </Chunky>
   );

@@ -3,6 +3,7 @@ import { Animated, Dimensions, Easing, Pressable, ScrollView, TextInput, View } 
 import MapView, { MapPressEvent, Marker, Region } from 'react-native-maps';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Chunky } from '../components/Chunky';
+import { CloseIcon, LocateIcon } from '../components/Icons';
 import { JoinButton } from '../components/JoinButton';
 import { Eyebrow, Light, Txt } from '../components/Txt';
 import { AREA, AreaKey, Game, METRO, MetroKey, REGIONS, RegionKey, SPORT } from '../data';
@@ -232,7 +233,11 @@ export function MapScreen({ ref }: { ref?: Ref<MapHandle> }) {
                           shadowRadius: 0,
                         }}
                       >
-                        <Txt mono w={700} size={13} color={isSel ? C.g : C.ink}>{g.cap ? g.cap - g.have : '↗'}</Txt>
+                        {g.cap ? (
+                          <Txt mono w={700} size={13} color={isSel ? C.g : C.ink}>{g.cap - g.have}</Txt>
+                        ) : (
+                          <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: isSel ? C.g : C.ink }} />
+                        )}
                       </View>
                     </View>
                   </Marker>
@@ -288,7 +293,7 @@ export function MapScreen({ ref }: { ref?: Ref<MapHandle> }) {
           flyTo(ME, 0.15);
         }}
       >
-        <Txt size={20}>◎</Txt>
+        <LocateIcon color={C.paper} />
       </Chunky>
 
       {s.games.length ? null : (
@@ -332,7 +337,7 @@ function MapCard({ g, bottom, onClose }: { g: Game | null; bottom: number; onClo
       <View style={{ position: 'absolute', left: 0, right: 0, top: 5, bottom: -5, backgroundColor: C.ink, borderRadius: 20 }} />
       <View style={{ backgroundColor: C.card, borderWidth: 1, borderColor: C.edge, borderRadius: 20, padding: 16, gap: 10 }}>
         <Pressable onPress={onClose} style={{ position: 'absolute', top: 10, right: 12, width: 28, height: 28, borderRadius: 14, backgroundColor: C.line, alignItems: 'center', justifyContent: 'center', zIndex: 2 }}>
-          <Txt w={700} size={16}>×</Txt>
+          <CloseIcon color={C.paper} />
         </Pressable>
         <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center', paddingRight: 30 }}>
           <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: SPORT[live.sport][0], borderWidth: 2, borderColor: C.edge }} />
