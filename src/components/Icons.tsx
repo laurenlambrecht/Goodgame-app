@@ -85,30 +85,3 @@ export function PencilIcon({ color, size = 12 }: { color: string; size?: number 
   );
 }
 
-/** Pickup game with no spot count: a plain dot. */
-export function PickupIcon({ color, size = 8 }: { color: string; size?: number }) {
-  return <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: color }} />;
-}
-
-/** League: three stacked bars, like a standings table. */
-export function LeagueIcon({ color, size = 14 }: { color: string; size?: number }) {
-  const bar = { height: 2.5, borderRadius: 1, backgroundColor: color };
-  return (
-    <View style={{ width: size, height: size * 0.8, justifyContent: 'space-between' }}>
-      <View style={[bar, { width: size }]} />
-      <View style={[bar, { width: size * 0.75 }]} />
-      <View style={[bar, { width: size * 0.5 }]} />
-    </View>
-  );
-}
-
-/** Tournament: a small trophy (cup, stem and base). */
-export function TrophyIcon({ color, size = 14 }: { color: string; size?: number }) {
-  return (
-    <View style={{ width: size, height: size, alignItems: 'center' }}>
-      <View style={{ width: size * 0.8, height: size * 0.5, borderBottomLeftRadius: size * 0.4, borderBottomRightRadius: size * 0.4, backgroundColor: color }} />
-      <View style={{ width: 2.5, height: size * 0.25, backgroundColor: color }} />
-      <View style={{ width: size * 0.6, height: 2.5, borderRadius: 1, backgroundColor: color }} />
-    </View>
-  );
-}

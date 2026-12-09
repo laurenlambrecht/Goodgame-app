@@ -3,10 +3,10 @@ import { Animated, Dimensions, Easing, Pressable, ScrollView, TextInput, View } 
 import MapView, { MapPressEvent, Marker, Region } from 'react-native-maps';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Chunky } from '../components/Chunky';
-import { CloseIcon, LeagueIcon, LocateIcon, PickupIcon, TrophyIcon } from '../components/Icons';
+import { CloseIcon, LocateIcon } from '../components/Icons';
 import { JoinButton } from '../components/JoinButton';
 import { Eyebrow, Light, Txt } from '../components/Txt';
-import { AREA, AreaKey, EventKind, eventKind, Game, METRO, MetroKey, REGIONS, RegionKey, SPORT } from '../data';
+import { AREA, AreaKey, EventKind, eventKind, Game, METRO, MetroKey, REGIONS, RegionKey, Sport, SPORT } from '../data';
 import { useApp } from '../store';
 import { C, font } from '../theme';
 
@@ -64,11 +64,29 @@ export function MapScreen({ ref }: { ref?: Ref<MapHandle> }) {
     },
   }));
 
+  // Map filters: empty means show everything.
+  const [sports, setSports] = useState<Set<Sport>>(new Set());
+  const [kinds, setKinds] = useState<Set<EventKind>>(new Set());
+  const toggle = <T,>(set: Set<T>, v: T) => {
+    const n = new Set(set);
+    if (n.has(v)) n.delete(v);
+    else n.add(v);
+    return n;
+  };
+  const sportList = useMemo(() => (Object.keys(SPORT) as Sport[]).filter((sp) => s.games.some((g) => g.sport === sp)), [s.games]);
+  const filtered = sports.size + kinds.size > 0;
+
   const visible = useMemo(() => {
     const t = q.toLowerCase().trim();
-    return s.games.filter((g) => !t || [g.title, g.place, g.sport, METRO[g.m][0]].join(' ').toLowerCase().includes(t));
-  }, [q, s.games]);
+    return s.games.filter(
+      (g) =>
+        (!t || [g.title, g.place, g.sport, METRO[g.m][0]].join(' ').toLowerCase().includes(t)) &&
+        (!sports.size || sports.has(g.sport)) &&
+        (!kinds.size || kinds.has(eventKind(g))),
+    );
+  }, [q, s.games, sports, kinds]);
 
+  const legendSports = useMemo(() => (Object.keys(SPORT) as Sport[]).filter((sp) => visible.some((g) => g.sport === sp)), [visible]);
   const zoomedOut = region.longitudeDelta > PILL_LNG_DELTA;
   const ppd = W / region.longitudeDelta; // screen points per degree of longitude
 
@@ -233,9 +251,8 @@ export function MapScreen({ ref }: { ref?: Ref<MapHandle> }) {
                           shadowRadius: 0,
                         }}
                       >
-                        <KindIcon kind={eventKind(g)} color={isSel ? C.g : C.ink} big />
+                        {g.cap ? <Txt mono w={700} size={14} color={isSel ? C.g : C.ink}>{g.cap - g.have}</Txt> : null}
                       </View>
-                      {g.cap ? <SpotsBadge n={g.cap - g.have} /> : null}
                     </View>
                   </Marker>
                 );
@@ -276,6 +293,16 @@ export function MapScreen({ ref }: { ref?: Ref<MapHandle> }) {
             );
           })}
         </ScrollView>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: 6, alignItems: 'center' }}>
+          <FilterChip label="All" on={!filtered} onPress={() => { setSports(new Set()); setKinds(new Set()); }} />
+          {sportList.map((sp) => (
+            <FilterChip key={sp} label={sp} on={sports.has(sp)} color={SPORT[sp][0]} onPress={() => setSports((x) => toggle(x, sp))} />
+          ))}
+          <View style={{ width: 1, height: 20, backgroundColor: C.edge, marginHorizontal: 4 }} />
+          {(['pickup', 'league', 'tournament'] as const).map((k) => (
+            <FilterChip key={k} label={KIND_LABEL[k]} on={kinds.has(k)} onPress={() => setKinds((x) => toggle(x, k))} />
+          ))}
+        </ScrollView>
       </View>
 
       <Chunky
@@ -299,13 +326,15 @@ export function MapScreen({ ref }: { ref?: Ref<MapHandle> }) {
           style={{ position: 'absolute', left: 14, bottom: 116 + Math.max(0, insets.bottom - 34), right: 76, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 12, rowGap: 6, backgroundColor: C.card, borderWidth: 1, borderColor: C.edge, borderRadius: 18, paddingVertical: 9, paddingHorizontal: 14 }}
         >
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-            <SpotsBadge n={4} inline />
-            <Txt size={12} w={600}>Spots left</Txt>
+            <View style={{ width: 22, height: 22, borderRadius: 11, borderWidth: 1.5, borderColor: C.paper, alignItems: 'center', justifyContent: 'center' }}>
+              <Txt mono w={700} size={11}>12</Txt>
+            </View>
+            <Txt size={12} w={600}>= spots left</Txt>
           </View>
-          {(['pickup', 'league', 'tournament'] as const).map((k) => (
-            <View key={k} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-              <KindIcon kind={k} color={C.paper} />
-              <Txt size={12} w={600}>{KIND_LABEL[k]}</Txt>
+          {legendSports.map((sp) => (
+            <View key={sp} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+              <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: SPORT[sp][0] }} />
+              <Txt size={12} w={600}>{sp}</Txt>
             </View>
           ))}
         </View>
@@ -357,7 +386,7 @@ function MapCard({ g, bottom, onClose }: { g: Game | null; bottom: number; onClo
         <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center', paddingRight: 30 }}>
           <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: SPORT[live.sport][0], borderWidth: 2, borderColor: C.edge }} />
           <Eyebrow color={C.mute} numberOfLines={1} style={{ flexShrink: 1 }}>
-            {live.sport} · {live.day} {live.time} · {METRO[live.m][0]}
+            {KIND_LABEL[eventKind(live)]} · {live.sport} · {live.day} {live.time} · {METRO[live.m][0]}
           </Eyebrow>
         </View>
         <View style={{ gap: 2 }}>
@@ -386,23 +415,20 @@ function MapCard({ g, bottom, onClose }: { g: Game | null; bottom: number; onClo
 
 const KIND_LABEL: Record<EventKind, string> = { pickup: 'Pickup', league: 'League', tournament: 'Tournament' };
 
-// Symbol on every game pin: what kind of event it is.
-function KindIcon({ kind, color, big }: { kind: EventKind; color: string; big?: boolean }) {
-  if (kind === 'league') return <LeagueIcon color={color} size={big ? 17 : 14} />;
-  if (kind === 'tournament') return <TrophyIcon color={color} size={big ? 17 : 14} />;
-  return <PickupIcon color={color} size={big ? 12 : 8} />;
-}
 
-// Spots left, as a small badge on the pin's corner (or inline in the legend).
-function SpotsBadge({ n, inline }: { n: number; inline?: boolean }) {
+
+// Small toggle chip for the map filters. A sport chip fills with its sport's color when on.
+function FilterChip({ label, on, color, onPress }: { label: string; on: boolean; color?: string; onPress: () => void }) {
+  const fg = on ? C.ink : C.paper;
   return (
-    <View
-      style={[
-        { minWidth: 20, height: 20, paddingHorizontal: 4, borderRadius: 10, backgroundColor: n ? C.ink : C.miss, borderWidth: 1.5, borderColor: C.paper, alignItems: 'center', justifyContent: 'center' },
-        inline ? null : { position: 'absolute', top: 0, right: 0 },
-      ]}
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityState={{ selected: on }}
+      style={{ height: 30, paddingHorizontal: 11, borderRadius: 999, borderWidth: 1, borderColor: on ? color ?? C.g : C.edge, backgroundColor: on ? color ?? C.g : C.card, flexDirection: 'row', alignItems: 'center', gap: 6 }}
     >
-      <Txt mono w={700} size={11} color={C.paper}>{n}</Txt>
-    </View>
+      {color && !on ? <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: color }} /> : null}
+      <Txt w={700} size={12} color={fg}>{label}</Txt>
+    </Pressable>
   );
 }
