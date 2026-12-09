@@ -1,42 +1,45 @@
 import { createContext } from 'react';
 
-// Colors from the GoodGame landing page: black, yellow and cream.
+// "Night Court" palette: warm charcoal, cream text, yellow only where it matters.
 export const C = {
-  ink: '#0a0908', // text and borders on light surfaces
-  paper: '#f1d7bb', // cream: text on dark, sheet background
-  screen: '#0a0908', // app background
-  mute: '#6e6658',
-  muteD: '#a39a8a', // muted text on dark
-  line: '#e3d2ba',
-  edge: '#3a3320', // borders on dark
-  bg: '#0a0908',
-  g: '#f7ca3c', // brand yellow (accent)
-  gd: '#9c7a10', // darker yellow: pressed shadows, accent text on light
-  gt: '#fbe9a6',
-  o: '#ff9b50',
+  ink: '#1b1915', // text on yellow and other bright fills
+  paper: '#f6efe3', // cream: main text on dark
+  screen: '#1b1915', // app background
+  card: '#26231f', // cards, sheets, tab bar
+  mute: '#6e6658', // muted text on light fills
+  muteD: '#a9a196', // muted text on dark
+  line: '#38342d', // dividers and tracks
+  edge: '#38342d', // card borders
+  bg: '#1b1915',
+  g: '#f6c945', // brand yellow: main buttons, selected tab, your chat bubbles
+  gd: '#b58a12', // darker yellow: button shadows
+  gt: '#3b3322', // yellow-tinted card
+  o: '#f09065', // basketball
   ot: '#ffe0c9',
-  b: '#78c7fd',
+  b: '#8cc8f5', // volleyball
   bt: '#d1ecff',
+  teal: '#6fd3b5', // pickleball
+  tealT: '#d3f4ea',
   y: '#f1d35d',
   yt: '#f9efc9',
-  green: '#56d57b',
+  green: '#56d57b', // soccer
   greenT: '#d1f2d7',
   t: '#c3e25a', // tennis ball
   tt: '#eef6cc',
   danger: '#ffcfca',
   miss: '#e85854',
-  eyebrowG: '#f7ca3c',
-  score: '#f7ca3c',
-  hero: '#17150f', // dark cards on the black background
-  dark: '#2a261d',
-  barTrack: '#34302a',
-  tabMute: '#8f877a',
-  body: '#55504a',
-  bodyD: '#c9c0b2',
-  white: '#fbf1e4', // light cards
+  eyebrowG: '#f6c945',
+  score: '#f6c945',
+  hero: '#26231f',
+  dark: '#322e28', // buttons on cards
+  barTrack: '#38342d',
+  tabMute: '#a9a196',
+  body: '#55504a', // body text on light fills
+  bodyD: '#d9d0c2', // body text on dark
+  white: '#fffaf2', // text on dark fills
 };
 
-// True when text sits on a dark surface. The app background is dark; light cards and sheets reset it.
+// True when text sits on a dark surface. The app is dark; bright fills (yellow buttons, sport tiles) reset it.
 export const OnDark = createContext(false);
 
 /** Rough check for whether a background color is dark, so text on it can switch to cream. */

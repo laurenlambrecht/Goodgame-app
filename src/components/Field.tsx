@@ -13,15 +13,15 @@ export function Field({ label, style, ...rest }: TextInputProps & { label?: stri
         style={[
           {
             minHeight: 50,
-            borderWidth: 2,
-            borderColor: C.ink,
+            borderWidth: 1,
+            borderColor: C.edge,
             borderRadius: 14,
-            backgroundColor: C.white,
+            backgroundColor: C.card,
             paddingHorizontal: 14,
             paddingVertical: 12,
             fontFamily: font(500),
             fontSize: 16,
-            color: C.ink,
+            color: C.paper,
           },
           style,
         ]}

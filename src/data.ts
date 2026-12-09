@@ -31,7 +31,7 @@ export const SPORT: Record<Sport, [string, string]> = {
   Basketball: [C.o, C.ot],
   Soccer: [C.green, C.greenT],
   Volleyball: [C.b, C.bt],
-  Pickleball: [C.y, C.yt],
+  Pickleball: [C.teal, C.tealT],
   Tennis: [C.t, C.tt],
 };
 

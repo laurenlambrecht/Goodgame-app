@@ -29,7 +29,7 @@ export function Kv({ rows }: { rows: [string, string][] }) {
   );
 }
 
-export function BigBtn({ label, onPress, bg = C.white, grow = true }: { label: string; onPress: () => void; bg?: string; grow?: boolean }) {
+export function BigBtn({ label, onPress, bg = C.card, grow = true }: { label: string; onPress: () => void; bg?: string; grow?: boolean }) {
   return (
     <Chunky style={grow ? { flex: 1 } : undefined} depth={4} radius={14} height={52} bg={bg} onPress={onPress} faceStyle={{ paddingHorizontal: 20 }}>
       <Txt w={800} size={16}>{label}</Txt>

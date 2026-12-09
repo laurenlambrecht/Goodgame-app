@@ -40,10 +40,10 @@ export function TabBar({ tab, onTab }: { tab: Tab; onTab: (t: Tab) => void }) {
         right: 18,
         bottom: Math.max(16, insets.bottom - 8),
         height: 70,
-        backgroundColor: C.hero,
+        backgroundColor: C.card,
         borderWidth: 1,
         borderColor: C.edge,
-        borderRadius: 24,
+        borderRadius: 28,
         flexDirection: 'row',
         alignItems: 'center',
         gap: 6,
@@ -55,9 +55,9 @@ export function TabBar({ tab, onTab }: { tab: Tab; onTab: (t: Tab) => void }) {
       {TABS.map(([k, label, ic]) => {
         const on = tab === k;
         return on ? (
-          <Chunky key={k} style={{ flex: 1.5 }} depth={5} radius={16} height={50} bg={C.g} shadow={C.gd} border={false} onPress={() => onTab(k)}>
+          <Chunky key={k} style={{ flex: 1 }} depth={4} radius={20} height={52} bg={C.g} shadow={C.gd} border={false} onPress={() => onTab(k)} faceStyle={{ flexDirection: 'column', gap: 4 }}>
             <Icon kind={ic} color={C.ink} />
-            <Txt w={900} size={15} style={{ letterSpacing: 0.3 }}>{label}</Txt>
+            <Txt w={700} size={12}>{label}</Txt>
           </Chunky>
         ) : (
           <Pressable key={k} onPress={() => onTab(k)} style={{ flex: 1, height: 50, borderRadius: 16, alignItems: 'center', justifyContent: 'center', gap: 4, marginBottom: 5 }}>

@@ -20,7 +20,7 @@ export function Toast({ msg, nonce }: { msg: string; nonce: number }) {
     <View pointerEvents="none" style={{ position: 'absolute', top: insets.top + 8, left: 0, right: 0, alignItems: 'center', zIndex: 2100 }}>
       <Animated.View
         style={{
-          backgroundColor: C.ink,
+          backgroundColor: C.card,
           borderWidth: 1,
           borderColor: C.edge,
           paddingVertical: 12,
@@ -33,7 +33,7 @@ export function Toast({ msg, nonce }: { msg: string; nonce: number }) {
           transform: [{ translateY: a.interpolate({ inputRange: [0, 1], outputRange: [-insets.top - 90, 0] }) }],
         }}
       >
-        <Txt w={700} size={14} color={C.white}>{msg}</Txt>
+        <Txt w={700} size={14} color={C.paper}>{msg}</Txt>
       </Animated.View>
     </View>
   );

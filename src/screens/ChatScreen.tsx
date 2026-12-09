@@ -4,7 +4,6 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Avatar } from '../components/Avatar';
 import { Chunky } from '../components/Chunky';
 import { Eyebrow, Light, Txt } from '../components/Txt';
-import { SPORT } from '../data';
 import { addToGroup, friendlyError, leaveGroup, sendMessage, watchMessages } from '../social/api';
 import { useFriends } from '../social/hooks';
 import { useSocial } from '../social/SocialProvider';
@@ -69,7 +68,7 @@ export function ChatScreen({ groupId, onClose }: { groupId: string; onClose: () 
 
   return (
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: C.screen }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <View style={{ paddingTop: 16, paddingHorizontal: 18, paddingBottom: 12, borderBottomWidth: 2, borderColor: C.ink, backgroundColor: SPORT[g.sport][1], gap: 6 }}><Light>
+      <View style={{ paddingTop: 16, paddingHorizontal: 18, paddingBottom: 12, borderBottomWidth: 1, borderColor: C.edge, backgroundColor: C.screen, gap: 6 }}>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
           <Pressable onPress={onClose} hitSlop={10}>
             <Txt w={700}>‹ Back</Txt>
@@ -78,9 +77,9 @@ export function ChatScreen({ groupId, onClose }: { groupId: string; onClose: () 
             <Txt w={700}>{panel ? 'Done' : `${g.members.length} players`}</Txt>
           </Pressable>
         </View>
-        <Txt w={900} size={24} style={{ letterSpacing: 0 }} numberOfLines={1}>{g.title}</Txt>
-        <Eyebrow color={C.body}>{[g.sport, g.schedule, g.place].filter(Boolean).join(' · ')}</Eyebrow>
-      </Light></View>
+        <Txt w={900} size={26} style={{ textTransform: 'uppercase' }} numberOfLines={1}>{g.title}</Txt>
+        <Eyebrow color={C.mute}>{[g.sport, g.schedule, g.place].filter(Boolean).join(' · ')}</Eyebrow>
+      </View>
 
       {panel ? (
         <FlatList
@@ -136,9 +135,9 @@ export function ChatScreen({ groupId, onClose }: { groupId: string; onClose: () 
             return (
               <View style={{ alignItems: mine ? 'flex-end' : 'flex-start', marginTop: firstOfRun ? 6 : 0 }}>
                 {!mine && firstOfRun ? <Txt w={700} size={12} color={C.mute} style={{ marginBottom: 2, marginLeft: 4 }}>{m.name}</Txt> : null}
-                <View style={{ maxWidth: '80%', paddingVertical: 9, paddingHorizontal: 13, borderRadius: 16, borderWidth: 2, borderColor: C.ink, backgroundColor: mine ? C.g : C.white }}><Light>
-                  <Txt size={15}>{m.text}</Txt>
-                </Light></View>
+                <View style={{ maxWidth: '80%', paddingVertical: 9, paddingHorizontal: 13, borderRadius: 20, borderBottomRightRadius: mine ? 6 : 20, borderBottomLeftRadius: mine ? 20 : 6, backgroundColor: mine ? C.g : C.card }}>
+                  <Txt size={15} color={mine ? C.ink : C.paper} w={mine ? 600 : 400}>{m.text}</Txt>
+                </View>
                 <Txt mono size={10} color={C.tabMute} style={{ marginTop: 2, marginHorizontal: 4 }}>{clock(m.at)}</Txt>
               </View>
             );
@@ -147,20 +146,20 @@ export function ChatScreen({ groupId, onClose }: { groupId: string; onClose: () 
       )}
 
       {panel ? null : (
-        <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 8, paddingHorizontal: 12, paddingTop: 10, paddingBottom: Math.max(12, insets.bottom), borderTopWidth: 2, borderColor: C.ink, backgroundColor: C.white }}><Light>
+        <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 8, paddingHorizontal: 12, paddingTop: 10, paddingBottom: Math.max(12, insets.bottom), borderTopWidth: 1, borderColor: C.edge, backgroundColor: C.screen }}>
           <TextInput
             value={text}
             onChangeText={setText}
-            placeholder="Message"
+            placeholder="Message the crew"
             placeholderTextColor={C.tabMute}
             multiline
             maxLength={2000}
-            style={{ flex: 1, maxHeight: 120, minHeight: 42, borderWidth: 2, borderColor: C.ink, borderRadius: 21, paddingHorizontal: 14, paddingTop: 10, paddingBottom: 10, fontFamily: font(500), fontSize: 16, color: C.ink }}
+            style={{ flex: 1, maxHeight: 120, minHeight: 42, borderWidth: 1, borderColor: C.edge, borderRadius: 21, backgroundColor: C.card, paddingHorizontal: 16, paddingTop: 11, paddingBottom: 11, fontFamily: font(500), fontSize: 16, color: C.paper }}
           />
-          <Chunky depth={3} radius={21} height={42} bg={C.g} onPress={send} faceStyle={{ paddingHorizontal: 16 }}>
-            <Txt w={800}>Send</Txt>
+          <Chunky depth={3} radius={21} height={42} bg={C.g} shadow={C.gd} border={false} onPress={send} faceStyle={{ width: 42 }}>
+            <Txt w={900} size={20} accessibilityLabel="Send">↑</Txt>
           </Chunky>
-        </Light></View>
+        </View>
       )}
     </KeyboardAvoidingView>
   );
