@@ -8,13 +8,14 @@ export const other = (f: Friendship, me: string): Person => {
 
 // Splits friendships into friends, requests to me, and requests I sent.
 export function useFriends() {
-  const { user, friendships } = useSocial();
+  const { user, friendships, blockedIds } = useSocial();
   const me = user?.uid ?? '';
   const friends: { f: Friendship; p: Person }[] = [];
   const incoming: { f: Friendship; p: Person }[] = [];
   const outgoing: { f: Friendship; p: Person }[] = [];
   for (const f of friendships) {
     const row = { f, p: other(f, me) };
+    if (blockedIds.has(row.p.uid)) continue;
     if (f.status === 'accepted') friends.push(row);
     else if (f.requester === me) outgoing.push(row);
     else incoming.push(row);

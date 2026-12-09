@@ -144,14 +144,29 @@ service cloud.firestore {
       allow read: if signedIn();
     }
 
-    // Reports about hosted games. Players can file one; only the Firebase console can read them.
+    // Players you blocked. Private to you.
+    match /blocks/{uid} {
+      allow read, delete: if signedIn() && me() == uid;
+      allow create, update: if signedIn() && me() == uid
+        && request.resource.data.keys().hasOnly(['uids', 'people', 'updatedAt'])
+        && request.resource.data.uids is list
+        && request.resource.data.uids.size() <= 500
+        && request.resource.data.people is list
+        && request.resource.data.people.size() <= 500;
+    }
+
+    // Reports about games, chat messages and players. Players can file one; only the Firebase console can read them.
     match /reports/{rid} {
+      function r() { return request.resource.data; }
       allow create: if signedIn()
-        && request.resource.data.by == me()
-        && request.resource.data.gameId is string
-        && request.resource.data.reason is string
-        && request.resource.data.reason.size() > 0
-        && request.resource.data.reason.size() <= 300;
+        && r().by == me()
+        && r().keys().hasOnly(['by', 'kind', 'reason', 'gameId', 'groupId', 'messageId', 'userId', 'text', 'createdAt'])
+        && (!('kind' in r()) || r().kind in ['game', 'message', 'user'])
+        && r().reason is string
+        && r().reason.size() > 0
+        && r().reason.size() <= 300
+        && (!('text' in r()) || (r().text is string && r().text.size() <= 2000))
+        && ('gameId' in r() || 'messageId' in r() || 'userId' in r());
     }
   }
 }

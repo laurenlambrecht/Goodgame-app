@@ -31,6 +31,7 @@ import {
 import { httpsCallable } from 'firebase/functions';
 import { fb } from '../lib/firebase';
 import { Sport } from '../data';
+import { assertClean } from './filter';
 import { Friendship, Group, Message, Person, Profile, toPerson } from './types';
 
 const ms = (t: unknown) => (t instanceof Timestamp ? t.toMillis() : 0);
@@ -90,6 +91,7 @@ export function watchProfile(uid: string, cb: (p: Profile | null) => void) {
 export async function saveProfile(p: Profile, prevUsername?: string) {
   const { db } = fb();
   const name = p.username.toLowerCase();
+  assertClean(p.displayName, name, p.bio);
   await runTransaction(db, async (tx) => {
     const ref = doc(db, 'usernames', name);
     const taken = await tx.get(ref);
@@ -140,6 +142,7 @@ export async function deleteAccount(p: Profile, friendships: Friendship[], group
   b.delete(doc(db, 'users', p.uid));
   b.delete(doc(db, 'usernames', p.username));
   b.delete(doc(db, 'avatars', p.uid));
+  b.delete(doc(db, 'blocks', p.uid));
   await b.commit();
   if (auth.currentUser) await deleteUser(auth.currentUser);
 }
@@ -199,6 +202,7 @@ export async function createGroup(
   g: { title: string; sport: Sport; place: string; schedule: string },
   friends: Person[],
 ): Promise<string> {
+  assertClean(g.title, g.place, g.schedule);
   const people: Record<string, Person> = { [me.uid]: toPerson(me) };
   friends.forEach((f) => (people[f.uid] = f));
   const ref = await addDoc(collection(fb().db, 'groups'), {
@@ -244,6 +248,7 @@ export function watchMessages(groupId: string, cb: (m: Message[]) => void) {
 export async function sendMessage(groupId: string, me: Profile, text: string) {
   const body = text.trim().slice(0, 2000);
   if (!body) return;
+  assertClean(body);
   const { db } = fb();
   await addDoc(collection(db, 'groups', groupId, 'messages'), { uid: me.uid, name: me.displayName, text: body, createdAt: serverTimestamp() });
   await updateDoc(doc(db, 'groups', groupId), { lastMessage: `${me.displayName}: ${body}`.slice(0, 120), lastAt: serverTimestamp() });

@@ -16,6 +16,7 @@ import {
 import { Game, MetroKey, Sport } from '../data';
 import { fb } from '../lib/firebase';
 import { dayLabel, parts } from '../when';
+import { assertClean } from './filter';
 import { Person, Profile, toPerson } from './types';
 
 // games/{id}: a game a player hosts on GoodGame.
@@ -63,6 +64,7 @@ export function watchHostedGames(cb: (g: HostedGame[]) => void) {
 }
 
 export async function hostGame(me: Profile, g: NewGame): Promise<string> {
+  assertClean(g.title, g.place, g.notes, g.level, g.price);
   const ref = await addDoc(collection(fb().db, 'games'), {
     title: g.title.trim(),
     sport: g.sport,
@@ -93,9 +95,6 @@ export const leaveHosted = (id: string, uid: string) =>
 
 // Cancelling keeps the doc so joined players' apps drop it cleanly.
 export const cancelHosted = (id: string) => updateDoc(doc(fb().db, 'games', id), { status: 'cancelled' });
-
-export const reportHosted = (gameId: string, uid: string, reason: string) =>
-  addDoc(collection(fb().db, 'reports'), { gameId, by: uid, reason: reason.trim().slice(0, 300), createdAt: serverTimestamp() });
 
 // Hosted game ids are prefixed so they can't clash with listing or demo ids.
 export const HOSTED = 'host_';

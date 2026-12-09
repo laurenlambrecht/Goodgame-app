@@ -41,14 +41,21 @@ No Xcode project needed; `ios/` is generated at build time.
 | App Privacy ("nutrition label") | Today: **Data Not Collected** (no accounts, no analytics, no location permission). Must be updated once a backend, accounts, location or payments are added. |
 | Review notes | Explain what the reviewer should tap; provide a demo login once accounts exist. |
 
-## App Review risks in the current build
+## App Review: user-generated content (guideline 1.2)
 
-The app currently runs entirely on mock data (`src/data.ts`) with in-memory state. That is fine for **TestFlight**, but is likely to be **rejected for public App Store release**:
+GoodGame has chat, player profiles and player-hosted games, so Apple requires all four of these. They're in the app:
 
-- **Guideline 2.1 / 2.3 (completeness, accurate metadata)**: hard-coded games, a fake score of 92, and a pre-joined game look like a demo, not a working product.
-- **The $5 deposit flow**: buttons say "Hold $5 & join" and "$5 refunded" but no money moves. Reviewers treat simulated payments as misleading. When real deposits are added, they're for a real-world service, so Stripe/Apple Pay is allowed (no In-App Purchase needed, guideline 3.1.3(e)/3.1.5), but the flow must actually work and be testable.
-- **Guideline 4.2 (minimum functionality)**: nothing persists across launches; you can't create a game or an account.
+- **Terms agreement**: the sign-up screen says that creating an account means agreeing to the Terms of Use (zero tolerance for objectionable content) and Privacy Policy, with links.
+- **Filtering**: `src/social/filter.ts` (the `obscenity` word list) blocks slurs and explicit words in chat messages, profile names and bios, chat titles and hosted games.
+- **Reporting**: press and hold a chat message, tap a player in a chat's player list, press and hold a friend or search result, or tap "Report this game" on a hosted game. Reports go to `reports` in Firestore (readable only in the Firebase console).
+- **Blocking**: same places, plus "Block host" on a hosted game. Blocked players' messages, games and search results are hidden and any friendship is removed. Profile > Settings lists blocked players with Unblock.
 
-To clear review, either (a) build a minimal real backend (accounts, real games list, create/join a game) and wire deposits to Stripe, or (b) ship a reduced v1 without the deposit copy and with real, user-created games.
+**Lauren's job after launch:** check Firebase console > Firestore > `reports` at least once a day, and act within 24 hours (delete the message or game, or disable the account in Authentication). Apple expects that response time.
 
-Not a rejection risk: Apple Maps via `react-native-maps` needs no API key, and no location permission is requested today. If "games near me" is added, set `ios.infoPlist.NSLocationWhenInUseUsageDescription`.
+Links to Help & contact, Terms of Use and Privacy Policy are in Profile > Settings. They live on the website; change `SITE` in `src/legal.ts` when it moves to its own domain.
+
+Whenever `firestore.rules` changes, republish it in the Firebase console.
+
+## Payments
+
+There's no payment in the app. Real listings link out to the organizer (Volo, Meetup) to sign up and pay; that's a real-world service, so no In-App Purchase is needed (guideline 3.1.3(e)). The sample games in Demo mode use "Save my spot" with no money copy, so nothing looks like a simulated payment.

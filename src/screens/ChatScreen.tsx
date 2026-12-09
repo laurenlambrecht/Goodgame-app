@@ -7,6 +7,7 @@ import { ArrowUpIcon, ChevronIcon } from '../components/Icons';
 import { Eyebrow, Light, Txt } from '../components/Txt';
 import { addToGroup, friendlyError, leaveGroup, sendMessage, watchMessages } from '../social/api';
 import { useFriends } from '../social/hooks';
+import { askBlock, askReport, personActions } from '../social/safetyUi';
 import { useSocial } from '../social/SocialProvider';
 import { Message } from '../social/types';
 import { C, font } from '../theme';
@@ -20,10 +21,12 @@ const clock = (ms: number) => {
 
 export function ChatScreen({ groupId, onClose }: { groupId: string; onClose: () => void }) {
   const insets = useSafeAreaInsets();
-  const { profile, groups } = useSocial();
+  const { profile, groups, blockedIds } = useSocial();
   const { friends } = useFriends();
   const g = groups.find((x) => x.id === groupId);
-  const [msgs, setMsgs] = useState<Message[]>([]);
+  const [allMsgs, setMsgs] = useState<Message[]>([]);
+  // Messages from players you blocked are hidden.
+  const msgs = allMsgs.filter((m) => !blockedIds.has(m.uid));
   const [text, setText] = useState('');
   const [panel, setPanel] = useState(false);
   const list = useRef<FlatList<Message>>(null);
@@ -92,11 +95,16 @@ export function ChatScreen({ groupId, onClose }: { groupId: string; onClose: () 
           keyExtractor={(p) => p.uid}
           ListHeaderComponent={<Eyebrow color={C.mute}>In this chat</Eyebrow>}
           renderItem={({ item: p }) => (
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+            <Pressable
+              disabled={p.uid === profile.uid}
+              onPress={() => personActions(profile.uid, p)}
+              accessibilityHint="Report or block this player"
+              style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}
+            >
               <Avatar name={p.name} color={p.color} size={34} uid={p.uid} />
-              <Txt w={700} style={{ flex: 1 }}>{p.name}{p.uid === profile.uid ? ' (you)' : ''}</Txt>
+              <Txt w={700} style={{ flex: 1 }}>{p.name}{p.uid === profile.uid ? ' (you)' : blockedIds.has(p.uid) ? ' (blocked)' : ''}</Txt>
               <Txt size={13} color={C.mute}>@{p.username}</Txt>
-            </View>
+            </Pressable>
           )}
           ListFooterComponent={
             <View style={{ gap: 10, paddingTop: 16 }}>
@@ -114,6 +122,7 @@ export function ChatScreen({ groupId, onClose }: { groupId: string; onClose: () 
               ) : (
                 <Txt size={14} color={C.mute}>All your friends are already here. Add more friends from the Crew tab.</Txt>
               )}
+              <Txt size={13} color={C.tabMute} style={{ paddingTop: 8 }}>Tap a player to report or block them. Press and hold a message to report it.</Txt>
               <Pressable onPress={leave} style={{ paddingTop: 18 }}>
                 <Txt w={700} color={C.miss}>Leave chat</Txt>
               </Pressable>
@@ -137,13 +146,24 @@ export function ChatScreen({ groupId, onClose }: { groupId: string; onClose: () 
             const mine = m.uid === profile.uid;
             const firstOfRun = index === 0 || msgs[index - 1].uid !== m.uid;
             return (
-              <View style={{ alignItems: mine ? 'flex-end' : 'flex-start', marginTop: firstOfRun ? 6 : 0 }}>
+              <Pressable
+                disabled={mine}
+                onLongPress={() => {
+                  const who = g.people[m.uid] ?? { uid: m.uid, name: m.name, username: '', color: C.g };
+                  Alert.alert(m.name, undefined, [
+                    { text: 'Report message', onPress: () => askReport(profile.uid, 'message', { kind: 'message', groupId, messageId: m.id, userId: m.uid, text: m.text }) },
+                    { text: `Block ${m.name}`, style: 'destructive', onPress: () => askBlock(profile.uid, who) },
+                    { text: 'Cancel', style: 'cancel' },
+                  ]);
+                }}
+                style={{ alignItems: mine ? 'flex-end' : 'flex-start', marginTop: firstOfRun ? 6 : 0 }}
+              >
                 {!mine && firstOfRun ? <Txt w={700} size={12} color={C.mute} style={{ marginBottom: 2, marginLeft: 4 }}>{m.name}</Txt> : null}
                 <View style={{ maxWidth: '80%', paddingVertical: 9, paddingHorizontal: 13, borderRadius: 20, borderBottomRightRadius: mine ? 6 : 20, borderBottomLeftRadius: mine ? 20 : 6, backgroundColor: mine ? C.g : C.card }}>
                   <Txt size={15} color={mine ? C.ink : C.paper} w={mine ? 600 : 400}>{m.text}</Txt>
                 </View>
                 <Txt mono size={10} color={C.tabMute} style={{ marginTop: 2, marginHorizontal: 4 }}>{clock(m.at)}</Txt>
-              </View>
+              </Pressable>
             );
           }}
         />

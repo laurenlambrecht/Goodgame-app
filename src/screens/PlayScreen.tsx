@@ -69,7 +69,7 @@ function NextCard() {
     <View style={{ marginTop: 20, marginHorizontal: 22, backgroundColor: C.card, borderWidth: 1, borderColor: C.edge, borderRadius: 26, padding: 20, gap: 14 }}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
         <Eyebrow color={C.eyebrowG}>Your next run · Tonight</Eyebrow>
-        <Eyebrow color={C.mute}>{s.checked ? '$5 refunded' : '$5 held'}</Eyebrow>
+        <Eyebrow color={C.mute}>{s.checked ? 'Checked in' : 'You’re in'}</Eyebrow>
       </View>
       <View style={{ gap: 4 }}>
         <Txt w={800} size={26} color={C.paper} style={{ letterSpacing: 0 }}>{g.title}</Txt>
