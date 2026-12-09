@@ -24,7 +24,8 @@
       "package": "com.laurenlambrecht.goodgame"
     },
     "web": {
-      "favicon": "./assets/favicon.png"
+      "favicon": "./assets/favicon.png",
+      "output": "single"
     },
     "plugins": [
       "expo-font",
@@ -59,6 +60,9 @@
       }
     },
     "owner": "laurenlambrechts-team",
-    "backgroundColor": "#0a0908"
+    "backgroundColor": "#0a0908",
+    "experiments": {
+      "baseUrl": "/goodgame-demo"
+    }
   }
 }

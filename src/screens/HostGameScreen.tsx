@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from 'react-native';
-import MapView, { Marker } from 'react-native-maps';
+import MapView, { Marker } from '../maps';
 import { Chunky } from '../components/Chunky';
 import { Field } from '../components/Field';
 import { Pill } from '../components/Pill';
