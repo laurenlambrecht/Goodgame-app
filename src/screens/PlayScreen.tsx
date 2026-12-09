@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { Animated, Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Avatar } from '../components/Avatar';
 import { Bar } from '../components/Bar';
 import { Chunky } from '../components/Chunky';
 import { GameRow } from '../components/GameRow';
@@ -25,9 +26,7 @@ function ScoreChip() {
   return (
     <Animated.View style={{ transform: [{ scale }] }}>
       <Chunky depth={3} radius={999} onPress={() => act.setTab('profile')} faceStyle={{ gap: 6, paddingVertical: 4, paddingLeft: 4, paddingRight: 12 }}>
-        <View style={{ width: 26, height: 26, borderRadius: 13, backgroundColor: me.color, alignItems: 'center', justifyContent: 'center' }}>
-          <Txt w={800} size={12}>{me.initial}</Txt>
-        </View>
+        <Avatar name={me.name} color={me.color} size={26} uid={me.uid} />
         <Txt mono w={700} size={14}>{s.gamesPlayed ? s.displayScore : '—'}</Txt>
       </Chunky>
     </Animated.View>

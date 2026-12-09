@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Modal, ScrollView, Switch, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Avatar } from '../components/Avatar';
 import { Chunky } from '../components/Chunky';
 import { GameRow } from '../components/GameRow';
 import { Eyebrow, Light, Txt } from '../components/Txt';
@@ -46,9 +47,7 @@ export function ProfileScreen() {
     <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingTop: insets.top, paddingBottom: 140 }} showsVerticalScrollIndicator={false}>
       <View style={{ paddingTop: 12, paddingHorizontal: 22, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-          <View style={{ width: 52, height: 52, borderRadius: 26, backgroundColor: me.color, borderWidth: 2, borderColor: C.ink, alignItems: 'center', justifyContent: 'center' }}>
-            <Txt w={800} size={22} color={C.ink}>{me.initial}</Txt>
-          </View>
+          <Avatar name={me.name} color={me.color} size={52} uid={me.uid} />
           <View style={{ flexShrink: 1 }}>
             <Txt w={900} size={22} numberOfLines={1}>{me.name}</Txt>
             <Txt size={14} color={C.mute} numberOfLines={1}>{me.handle} · {METRO[s.metro][0]}</Txt>

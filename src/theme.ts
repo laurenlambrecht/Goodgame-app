@@ -21,6 +21,8 @@ export const C = {
   yt: '#f9efc9',
   green: '#56d57b',
   greenT: '#d1f2d7',
+  t: '#c3e25a', // tennis ball
+  tt: '#eef6cc',
   danger: '#ffcfca',
   miss: '#e85854',
   eyebrowG: '#f7ca3c',

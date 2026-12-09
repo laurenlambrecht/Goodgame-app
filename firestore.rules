@@ -33,6 +33,17 @@ service cloud.firestore {
       allow delete: if signedIn() && resource.data.uid == me();
     }
 
+    // Profile pictures: a small JPEG data URI per player (kept in Firestore so the free plan works).
+    match /avatars/{uid} {
+      allow read: if signedIn();
+      allow create, update: if signedIn() && me() == uid
+        && request.resource.data.keys().hasOnly(['data', 'updatedAt'])
+        && request.resource.data.data is string
+        && request.resource.data.data.size() <= 300000
+        && request.resource.data.data.matches('^data:image/jpeg;base64,[A-Za-z0-9+/=]+$');
+      allow delete: if signedIn() && me() == uid;
+    }
+
     // Friend requests and friendships. Doc id is the two uids sorted and joined with "_".
     match /friendships/{id} {
       allow read: if signedIn() && (resource == null || me() in resource.data.members);
@@ -85,7 +96,7 @@ service cloud.firestore {
       function g() { return request.resource.data; }
       function validGame() {
         return g().title is string && g().title.size() > 0 && g().title.size() <= 40
-          && g().sport in ['Basketball', 'Soccer', 'Volleyball', 'Pickleball']
+          && g().sport in ['Basketball', 'Soccer', 'Volleyball', 'Pickleball', 'Tennis']
           && g().place is string && g().place.size() > 0 && g().place.size() <= 60
           && g().notes is string && g().notes.size() <= 300
           && g().level is string && g().level.size() <= 30

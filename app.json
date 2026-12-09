@@ -34,14 +34,22 @@
           "ios": {
             "enableSceneSupport": true
           }
-          }
-        ],
-        [
+        }
+      ],
+      [
         "expo-splash-screen",
         {
           "image": "./assets/splash-icon.png",
           "imageWidth": 200,
           "backgroundColor": "#f7ca3c"
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "GoodGame uses your photos so you can pick a profile picture.",
+          "cameraPermission": "GoodGame uses the camera so you can take a profile picture.",
+          "microphonePermission": false
         }
       ]
     ],

@@ -24,6 +24,7 @@ The web config is not a secret: it only names the project. Who can read and writ
 | Firestore path | What it holds | Who can read / write |
 | --- | --- | --- |
 | `users/{uid}` | Profile: name, @username, home city, sports, color, bio | Any signed-in player reads; only the owner writes |
+| `avatars/{uid}` | Profile picture: a 320×320 JPEG as a data URI (about 30 KB) | Any signed-in player reads; only the owner writes |
 | `usernames/{name}` | `{ uid }`, so each @username is taken once | Owner claims or releases |
 | `friendships/{uidA_uidB}` | `pending` request or `accepted` friendship, plus both players' names | Only the two players; only the one who was asked can accept |
 | `groups/{id}` | A chat for a repeated game: title, sport, place, schedule, members | Members only; any member can add friends or leave |
@@ -57,3 +58,7 @@ on the map and in the list, next to the real listings from `src/listings.ts`.
 - After changing `firestore.rules`, publish it again (Firebase console > Firestore Database > Rules).
 
 Not built yet: a per-player daily limit on hosting, recurring games, and an automatic group chat for each game.
+
+## Profile pictures
+
+Pictures are picked with `expo-image-picker` (library or camera, cropped square), shrunk to 320×320 with `expo-image-manipulator`, and saved in Firestore at `avatars/{uid}`. They are not in Firebase Storage because new Firebase projects need the paid Blaze plan to use Storage (since Feb 2026), and this keeps the project on the free Spark plan. If the app grows to many thousands of players, moving pictures to Storage on Blaze would be cheaper on Firestore reads.
