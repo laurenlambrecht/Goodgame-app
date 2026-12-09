@@ -327,7 +327,7 @@ export function MapScreen({ ref }: { ref?: Ref<MapHandle> }) {
                 ))}
               </View>
             </View>
-            <Txt size={12} color={C.mute}>Pin color is the sport. The number on a pin is spots left.</Txt>
+            <Txt size={12} color={C.mute}>Pin color is the sport. The number is spots left (no number means sign up on the organizer's site).</Txt>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
               <Pressable onPress={() => { setSports(new Set()); setKinds(new Set()); }} hitSlop={8}>
                 <Txt w={700} size={14} color={filtered ? C.paper : C.mute}>Clear all</Txt>
