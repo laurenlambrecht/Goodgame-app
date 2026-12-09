@@ -29,7 +29,7 @@ export type Game = {
 
 export const SPORT: Record<Sport, [string, string]> = {
   Basketball: [C.o, C.ot],
-  Soccer: [C.g, C.gt],
+  Soccer: [C.green, C.greenT],
   Volleyball: [C.b, C.bt],
   Pickleball: [C.y, C.yt],
 };

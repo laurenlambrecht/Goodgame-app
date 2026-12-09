@@ -17,7 +17,7 @@ export function Avatar({ name, color = C.g, size = 40 }: { name: string; color?:
         justifyContent: 'center',
       }}
     >
-      <Txt w={800} size={Math.round(size * 0.42)}>{initial}</Txt>
+      <Txt w={800} size={Math.round(size * 0.42)} color={C.ink}>{initial}</Txt>
     </View>
   );
 }

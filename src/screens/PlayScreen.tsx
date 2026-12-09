@@ -5,7 +5,7 @@ import { Bar } from '../components/Bar';
 import { Chunky } from '../components/Chunky';
 import { GameRow } from '../components/GameRow';
 import { gameSubtitle, JoinButton } from '../components/JoinButton';
-import { Eyebrow, Txt } from '../components/Txt';
+import { Eyebrow, Light, Txt } from '../components/Txt';
 import { METRO } from '../data';
 import { useMe } from '../social/hooks';
 import { useApp } from '../store';
@@ -36,9 +36,9 @@ function ScoreChip() {
 
 function EmptyNext() {
   return (
-    <View style={{ marginTop: 20, marginHorizontal: 22, backgroundColor: C.ink, borderRadius: 24, padding: 20, gap: 8 }}>
+    <View style={{ marginTop: 20, marginHorizontal: 22, backgroundColor: C.hero, borderWidth: 1, borderColor: C.edge, borderRadius: 24, padding: 20, gap: 8 }}>
       <Eyebrow color={C.eyebrowG}>Your next run</Eyebrow>
-      <Txt w={800} size={24} color={C.paper} style={{ letterSpacing: -0.5 }}>Nothing on the calendar</Txt>
+      <Txt w={800} size={24} color={C.paper} style={{ letterSpacing: 0 }}>Nothing on the calendar</Txt>
       <Txt size={15} color="#c9c8c2">Join a pickup game and it'll show up here, with check-in when it's time to play.</Txt>
     </View>
   );
@@ -49,13 +49,13 @@ function NextCard() {
   const g = s.games.find((x) => x.id === s.nextId && s.joined.has(x.id));
   if (!g) return <EmptyNext />;
   return (
-    <View style={{ marginTop: 20, marginHorizontal: 22, backgroundColor: C.ink, borderRadius: 24, padding: 20, gap: 14 }}>
+    <View style={{ marginTop: 20, marginHorizontal: 22, backgroundColor: C.hero, borderWidth: 1, borderColor: C.edge, borderRadius: 24, padding: 20, gap: 14 }}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
         <Eyebrow color={C.eyebrowG}>Your next run · Tonight</Eyebrow>
         <Eyebrow color="#a9a8a2">{s.checked ? '$5 refunded' : '$5 held'}</Eyebrow>
       </View>
       <View style={{ gap: 4 }}>
-        <Txt w={800} size={26} color={C.paper} style={{ letterSpacing: -0.5 }}>{g.title}</Txt>
+        <Txt w={800} size={26} color={C.paper} style={{ letterSpacing: 0 }}>{g.title}</Txt>
         <Txt size={15} color="#c9c8c2">{g.place} · 7:00 PM · {g.level}</Txt>
       </View>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
@@ -96,7 +96,7 @@ export function PlayScreen() {
       <View style={{ paddingTop: 8, paddingHorizontal: 22, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
         <View style={{ gap: 2 }}>
           <Txt size={14} color={C.mute}>Good evening{me.name !== 'You' ? `, ${me.name.split(' ')[0]}` : ''} · {s.metro}</Txt>
-          <Txt w={900} size={30} style={{ letterSpacing: -0.9 }}>Go play outside.</Txt>
+          <Txt w={900} size={40} style={{ textTransform: 'uppercase', lineHeight: 42 }}>Go play outside.</Txt>
         </View>
         <ScoreChip />
       </View>
@@ -122,9 +122,9 @@ export function PlayScreen() {
             <Pressable
               key={sp}
               onPress={() => act.setFilter(sp)}
-              style={{ height: 34, paddingHorizontal: 14, borderRadius: 999, borderWidth: 2, borderColor: C.ink, backgroundColor: on ? C.ink : C.white, justifyContent: 'center' }}
+              style={{ height: 34, paddingHorizontal: 14, borderRadius: 999, borderWidth: 2, borderColor: C.ink, backgroundColor: on ? C.g : C.white, justifyContent: 'center' }}
             >
-              <Txt w={700} size={13} color={on ? C.white : C.ink}>{sp}</Txt>
+              <Txt w={700} size={13} color={C.ink}>{sp}</Txt>
             </Pressable>
           );
         })}
@@ -143,12 +143,12 @@ export function PlayScreen() {
         ) : inArea.length ? (
           <Txt color={C.mute}>No runs for that filter yet.</Txt>
         ) : (
-          <View style={{ backgroundColor: C.white, borderWidth: 2, borderColor: C.ink, borderStyle: 'dashed', borderRadius: 18, padding: 18, gap: 4 }}>
+          <View style={{ backgroundColor: C.white, borderWidth: 2, borderColor: C.ink, borderStyle: 'dashed', borderRadius: 18, padding: 18, gap: 4 }}><Light>
             <Txt w={700} size={16}>No runs near you yet</Txt>
             <Txt size={14} color={C.mute}>
               {"Games in your area will show up here. Tap ＋ Host to post your own game, or turn on Demo mode in Profile to see sample games."}
             </Txt>
-          </View>
+          </Light></View>
         )}
       </View>
     </ScrollView>

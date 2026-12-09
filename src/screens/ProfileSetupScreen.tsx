@@ -67,7 +67,7 @@ export function ProfileSetupScreen({ mode = 'setup', onDone }: { mode?: 'setup' 
   };
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: C.paper }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: C.screen }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{ paddingTop: mode === 'setup' ? insets.top + 28 : 24, paddingBottom: insets.bottom + 40, paddingHorizontal: 22, gap: 18 }}
@@ -84,7 +84,7 @@ export function ProfileSetupScreen({ mode = 'setup', onDone }: { mode?: 'setup' 
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
           <Avatar name={name || '?'} color={color} size={64} />
           <View style={{ flex: 1 }}>
-            <Txt w={900} size={26} style={{ letterSpacing: -0.6 }} numberOfLines={1}>{name.trim() || 'Your name'}</Txt>
+            <Txt w={900} size={26} style={{ letterSpacing: 0 }} numberOfLines={1}>{name.trim() || 'Your name'}</Txt>
             <Txt size={14} color={C.mute}>@{uname || 'username'} · {METRO[metro][0]}</Txt>
           </View>
         </View>

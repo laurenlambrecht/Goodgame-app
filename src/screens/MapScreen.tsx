@@ -4,7 +4,7 @@ import MapView, { MapPressEvent, Marker, Region } from 'react-native-maps';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Chunky } from '../components/Chunky';
 import { JoinButton } from '../components/JoinButton';
-import { Eyebrow, Txt } from '../components/Txt';
+import { Eyebrow, Light, Txt } from '../components/Txt';
 import { AREA, AreaKey, Game, METRO, MetroKey, REGIONS, RegionKey, SPORT } from '../data';
 import { useApp } from '../store';
 import { C, font } from '../theme';
@@ -120,7 +120,7 @@ export function MapScreen({ ref }: { ref?: Ref<MapHandle> }) {
   const selGame = sel ? s.games.find((g) => g.id === sel) ?? null : null;
 
   return (
-    <View style={{ flex: 1, backgroundColor: '#d1e1e9' }}>
+    <View style={{ flex: 1, backgroundColor: '#d1e1e9' }}><Light>
       <MapView
         ref={map}
         style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}
@@ -154,7 +154,7 @@ export function MapScreen({ ref }: { ref?: Ref<MapHandle> }) {
           : [
               ...layout.labels.map(({ k, at }) => (
                 <Marker key={'lbl-' + k} coordinate={at} anchor={{ x: 0.5, y: 1 }} tappable={false}>
-                  <View style={{ backgroundColor: 'rgba(247,246,242,0.85)', paddingVertical: 2, paddingHorizontal: 6, borderRadius: 4 }}>
+                  <View style={{ backgroundColor: 'rgba(251,241,228,0.9)', paddingVertical: 2, paddingHorizontal: 6, borderRadius: 4 }}>
                     <Txt mono w={700} size={11} color={C.mute} style={{ letterSpacing: 1.1, textTransform: 'uppercase' }}>{METRO[k][0]}</Txt>
                   </View>
                 </Marker>
@@ -262,7 +262,7 @@ export function MapScreen({ ref }: { ref?: Ref<MapHandle> }) {
       )}
 
       <MapCard g={selGame} bottom={110 + Math.max(0, insets.bottom - 34)} onClose={() => setSel(null)} />
-    </View>
+    </Light></View>
   );
 }
 
@@ -291,7 +291,7 @@ function MapCard({ g, bottom, onClose }: { g: Game | null; bottom: number; onClo
     >
       <View style={{ position: 'absolute', left: 0, right: 0, top: 5, bottom: -5, backgroundColor: C.ink, borderRadius: 20 }} />
       <View style={{ backgroundColor: C.white, borderWidth: 2, borderColor: C.ink, borderRadius: 20, padding: 16, gap: 10 }}>
-        <Pressable onPress={onClose} style={{ position: 'absolute', top: 10, right: 12, width: 28, height: 28, borderRadius: 14, backgroundColor: '#f0eee8', alignItems: 'center', justifyContent: 'center', zIndex: 2 }}>
+        <Pressable onPress={onClose} style={{ position: 'absolute', top: 10, right: 12, width: 28, height: 28, borderRadius: 14, backgroundColor: C.line, alignItems: 'center', justifyContent: 'center', zIndex: 2 }}>
           <Txt w={700} size={16}>×</Txt>
         </Pressable>
         <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center', paddingRight: 30 }}>
@@ -307,7 +307,7 @@ function MapCard({ g, bottom, onClose }: { g: Game | null; bottom: number; onClo
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
           {live.cap ? (
             <>
-              <View style={{ flex: 1, height: 8, borderRadius: 4, backgroundColor: '#ecebe5', overflow: 'hidden' }}>
+              <View style={{ flex: 1, height: 8, borderRadius: 4, backgroundColor: C.line, overflow: 'hidden' }}>
                 <View style={{ height: '100%', width: `${(live.have / live.cap) * 100}%`, backgroundColor: C.g }} />
               </View>
               <Txt mono w={600} size={13}>{live.cap - live.have} spots left</Txt>

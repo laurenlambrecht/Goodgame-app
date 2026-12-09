@@ -21,6 +21,8 @@ export function Toast({ msg, nonce }: { msg: string; nonce: number }) {
       <Animated.View
         style={{
           backgroundColor: C.ink,
+          borderWidth: 1,
+          borderColor: C.edge,
           paddingVertical: 12,
           paddingHorizontal: 18,
           borderRadius: 14,

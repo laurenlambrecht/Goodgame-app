@@ -1,6 +1,6 @@
 import { ReactNode, useState } from 'react';
 import { Pressable, StyleProp, View, ViewStyle } from 'react-native';
-import { C } from '../theme';
+import { C, isDark, OnDark } from '../theme';
 
 type Props = {
   children: ReactNode;
@@ -69,7 +69,7 @@ export function Chunky({
           faceStyle,
         ]}
       >
-        {children}
+        <OnDark.Provider value={isDark(bg)}>{children}</OnDark.Provider>
       </View>
     </Pressable>
   );

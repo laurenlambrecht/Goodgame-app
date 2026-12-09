@@ -17,7 +17,7 @@ export function AuthGate({ children, onMetro }: { children: ReactNode; onMetro: 
   }, [metro]);
 
   if (!ready) return <>{children}</>;
-  if (loading) return <View style={{ flex: 1, backgroundColor: C.paper }} />;
+  if (loading) return <View style={{ flex: 1, backgroundColor: C.screen }} />;
   if (!user) return <AuthScreen />;
   if (!profile) return <ProfileSetupScreen />;
   return <>{children}</>;

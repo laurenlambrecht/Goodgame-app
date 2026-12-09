@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Avatar } from '../components/Avatar';
 import { Chunky } from '../components/Chunky';
 import { Field } from '../components/Field';
-import { Eyebrow, Txt } from '../components/Txt';
+import { Eyebrow, Light, Txt } from '../components/Txt';
 import { SPORT } from '../data';
 import { acceptFriend, addFriend, friendlyError, removeFriendship, searchUsers } from '../social/api';
 import { useFriends } from '../social/hooks';
@@ -34,23 +34,23 @@ function SecHd({ title, right }: { title: string; right?: ReactNode }) {
 
 function PersonRow({ name, sub, color, right, onLongPress }: { name: string; sub: string; color: string; right?: ReactNode; onLongPress?: () => void }) {
   return (
-    <Pressable onLongPress={onLongPress} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: C.white, borderWidth: 2, borderColor: C.ink, borderRadius: 16, padding: 12 }}>
+    <Pressable onLongPress={onLongPress} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: C.white, borderWidth: 2, borderColor: C.ink, borderRadius: 16, padding: 12 }}><Light>
       <Avatar name={name} color={color} size={38} />
       <View style={{ flex: 1, gap: 1 }}>
         <Txt w={700} numberOfLines={1}>{name}</Txt>
         <Txt size={13} color={C.mute} numberOfLines={1}>{sub}</Txt>
       </View>
       {right}
-    </Pressable>
+    </Light></Pressable>
   );
 }
 
 function NotConnected() {
   return (
-    <View style={{ marginHorizontal: 22, marginTop: 20, backgroundColor: C.white, borderWidth: 2, borderColor: C.ink, borderStyle: 'dashed', borderRadius: 18, padding: 18, gap: 4 }}>
+    <View style={{ marginHorizontal: 22, marginTop: 20, backgroundColor: C.white, borderWidth: 2, borderColor: C.ink, borderStyle: 'dashed', borderRadius: 18, padding: 18, gap: 4 }}><Light>
       <Txt w={700} size={16}>Friends and game chats are almost here</Txt>
       <Txt size={14} color={C.mute}>This build isn’t connected to the GoodGame server yet, so profiles, friends and chats are switched off.</Txt>
-    </View>
+    </Light></View>
   );
 }
 
@@ -86,7 +86,7 @@ export function CrewScreen() {
     return (
       <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingTop: insets.top, paddingBottom: 140 }}>
         <View style={{ paddingTop: 8, paddingHorizontal: 22 }}>
-          <Txt w={900} size={30} style={{ letterSpacing: -0.9 }}>Your crew.</Txt>
+          <Txt w={900} size={30} style={{ letterSpacing: 0 }}>Your crew.</Txt>
         </View>
         <NotConnected />
       </ScrollView>
@@ -120,7 +120,7 @@ export function CrewScreen() {
       <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingTop: insets.top, paddingBottom: 140 }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
         <View style={{ paddingTop: 8, paddingHorizontal: 22, gap: 2 }}>
           <Txt size={14} color={C.mute}>@{profile.username}</Txt>
-          <Txt w={900} size={30} style={{ letterSpacing: -0.9 }}>Your crew.</Txt>
+          <Txt w={900} size={30} style={{ letterSpacing: 0 }}>Your crew.</Txt>
         </View>
 
         <View style={{ paddingHorizontal: 22, paddingTop: 18, gap: 10 }}>
@@ -173,7 +173,7 @@ export function CrewScreen() {
         <View style={{ gap: 10, paddingHorizontal: 22 }}>
           {groups.length ? (
             groups.map((g) => (
-              <Pressable key={g.id} onPress={() => setChat(g.id)} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: C.white, borderWidth: 2, borderColor: C.ink, borderRadius: 16, padding: 12 }}>
+              <Pressable key={g.id} onPress={() => setChat(g.id)} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: C.white, borderWidth: 2, borderColor: C.ink, borderRadius: 16, padding: 12 }}><Light>
                 <View style={{ width: 42, height: 42, borderRadius: 12, borderWidth: 2, borderColor: C.ink, backgroundColor: SPORT[g.sport]?.[0] ?? C.g, alignItems: 'center', justifyContent: 'center' }}>
                   <Txt w={900} size={16}>{g.members.length}</Txt>
                 </View>
@@ -182,7 +182,7 @@ export function CrewScreen() {
                   <Txt size={13} color={C.mute} numberOfLines={1}>{g.lastMessage || [g.schedule, g.place].filter(Boolean).join(' · ') || g.sport}</Txt>
                 </View>
                 <Txt w={800} size={18} color={C.mute}>›</Txt>
-              </Pressable>
+              </Light></Pressable>
             ))
           ) : (
             <Txt size={14} color={C.mute}>Got a game that happens every week? Start a chat for it and invite your friends.</Txt>
