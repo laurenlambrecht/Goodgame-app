@@ -62,3 +62,19 @@ Not built yet: a per-player daily limit on hosting, recurring games, and an auto
 ## Profile pictures
 
 Pictures are picked with `expo-image-picker` (library or camera, cropped square), shrunk to 320×320 with `expo-image-manipulator`, and saved in Firestore at `avatars/{uid}`. They are not in Firebase Storage because new Firebase projects need the paid Blaze plan to use Storage (since Feb 2026), and this keeps the project on the free Spark plan. If the app grows to many thousands of players, moving pictures to Storage on Blaze would be cheaper on Firestore reads.
+
+## Sign in with email or @username
+
+The sign-in screen takes an email or a username. Emails go straight to Firebase Auth. A username goes to the `usernameLogin` Cloud Function (`functions/index.js`), which privately looks up the account's email, checks the password with Firebase Auth, and returns the email only if the password is right. The app then signs in with that email. This way nobody can find a player's email from their public @username. After 10 wrong passwords for one username in 15 minutes, it pauses tries for that username (`loginThrottle/{username}`, which clients can't read or write).
+
+Cloud Functions need the Blaze (pay-as-you-go) plan. At GoodGame's size this stays inside the free monthly quota; set a budget alert in Google Cloud Billing to be safe.
+
+Deploy (once, from the repo folder on the Mac):
+
+```
+npx firebase-tools login
+cd functions && npm install && cd ..
+npx firebase-tools deploy --only functions,firestore:rules --project goodgame-2f883
+```
+
+Until the function is deployed, signing in with a username shows "Signing in with a username isn’t available right now. Use your email instead." Email sign-in keeps working.

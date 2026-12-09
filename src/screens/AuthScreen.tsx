@@ -30,6 +30,7 @@ export function AuthScreen() {
 
   const forgot = async () => {
     if (!email.trim()) return setMsg({ text: 'Type your email above first.', bad: true });
+    if (!/^[^@\s]+@[^@\s]+$/.test(email.trim())) return setMsg({ text: 'To reset your password, type your email (not your username) above.', bad: true });
     try {
       await resetPassword(email);
       setMsg({ text: 'Check your email for a link to reset your password.', bad: false });
@@ -55,7 +56,11 @@ export function AuthScreen() {
         </Txt>
 
         <View style={{ gap: 12, marginTop: 8 }}>
-          <Field label="Email" value={email} onChangeText={setEmail} autoCapitalize="none" autoComplete="email" keyboardType="email-address" textContentType="emailAddress" placeholder="you@example.com" />
+          {mode === 'up' ? (
+            <Field label="Email" value={email} onChangeText={setEmail} autoCapitalize="none" autoComplete="email" keyboardType="email-address" textContentType="emailAddress" placeholder="you@example.com" />
+          ) : (
+            <Field label="Email/Username" value={email} onChangeText={setEmail} autoCapitalize="none" autoCorrect={false} autoComplete="username" keyboardType="email-address" textContentType="username" placeholder="you@example.com or @username" />
+          )}
           <Field
             label="Password"
             value={password}

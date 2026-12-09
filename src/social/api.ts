@@ -28,6 +28,7 @@ import {
   where,
   writeBatch,
 } from 'firebase/firestore';
+import { httpsCallable } from 'firebase/functions';
 import { fb } from '../lib/firebase';
 import { Sport } from '../data';
 import { Friendship, Group, Message, Person, Profile, toPerson } from './types';
@@ -37,7 +38,23 @@ const ms = (t: unknown) => (t instanceof Timestamp ? t.toMillis() : 0);
 // ---------- Auth ----------
 
 export const signUp = (email: string, password: string) => createUserWithEmailAndPassword(fb().auth, email.trim(), password);
-export const signIn = (email: string, password: string) => signInWithEmailAndPassword(fb().auth, email.trim(), password);
+// Signs in with an email, or with an @username (looked up privately by the usernameLogin function).
+export async function signIn(emailOrUsername: string, password: string) {
+  const id = emailOrUsername.trim();
+  if (id.includes('@') && !id.startsWith('@')) return signInWithEmailAndPassword(fb().auth, id, password);
+  let email: string;
+  try {
+    const res = await httpsCallable<{ username: string; password: string }, { email: string }>(fb().functions, 'usernameLogin')({ username: id, password });
+    email = res.data.email;
+  } catch (e) {
+    const code = (e as { code?: string })?.code ?? '';
+    if (code === 'functions/not-found' || code === 'functions/internal' || code === 'functions/unavailable') {
+      throw new Error('Signing in with a username isn’t available right now. Use your email instead.');
+    }
+    throw new Error((e as Error)?.message || 'Wrong username or password.');
+  }
+  return signInWithEmailAndPassword(fb().auth, email, password);
+}
 export const resetPassword = (email: string) => sendPasswordResetEmail(fb().auth, email.trim());
 export const signOut = () => fbSignOut(fb().auth);
 
