@@ -52,7 +52,7 @@ GoodGame has chat, player profiles and player-hosted games, so Apple requires al
 
 **Lauren's job after launch:** check Firebase console > Firestore > `reports` at least once a day, and act within 24 hours (delete the message or game, or disable the account in Authentication). Apple expects that response time.
 
-Links to Help & contact, Terms of Use and Privacy Policy are in Profile > Settings. They live on the website; change `SITE` in `src/legal.ts` when it moves to its own domain.
+Links to Help & contact, Terms of Use and Privacy Policy are in Profile > Settings. They live on the website (joingoodgame.com); the base URL is `SITE` in `src/legal.ts`.
 
 Whenever `firestore.rules` changes, republish it in the Firebase console.
 
