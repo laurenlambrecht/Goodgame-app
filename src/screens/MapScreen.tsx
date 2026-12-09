@@ -233,12 +233,9 @@ export function MapScreen({ ref }: { ref?: Ref<MapHandle> }) {
                           shadowRadius: 0,
                         }}
                       >
-                        {g.cap ? (
-                          <Txt mono w={700} size={13} color={isSel ? C.g : C.ink}>{g.cap - g.have}</Txt>
-                        ) : (
-                          <KindIcon kind={eventKind(g)} color={isSel ? C.g : C.ink} />
-                        )}
+                        <KindIcon kind={eventKind(g)} color={isSel ? C.g : C.ink} big />
                       </View>
+                      {g.cap ? <SpotsBadge n={g.cap - g.have} /> : null}
                     </View>
                   </Marker>
                 );
@@ -296,11 +293,15 @@ export function MapScreen({ ref }: { ref?: Ref<MapHandle> }) {
         <LocateIcon color={C.paper} />
       </Chunky>
 
-      {!zoomedOut && !sel && visible.some((g) => !g.cap) ? (
+      {!zoomedOut && !sel && visible.length ? (
         <View
           pointerEvents="none"
-          style={{ position: 'absolute', left: 14, bottom: 116 + Math.max(0, insets.bottom - 34), flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: C.card, borderWidth: 1, borderColor: C.edge, borderRadius: 999, paddingVertical: 9, paddingHorizontal: 14 }}
+          style={{ position: 'absolute', left: 14, bottom: 116 + Math.max(0, insets.bottom - 34), right: 76, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 12, rowGap: 6, backgroundColor: C.card, borderWidth: 1, borderColor: C.edge, borderRadius: 18, paddingVertical: 9, paddingHorizontal: 14 }}
         >
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+            <SpotsBadge n={4} inline />
+            <Txt size={12} w={600}>Spots left</Txt>
+          </View>
           {(['pickup', 'league', 'tournament'] as const).map((k) => (
             <View key={k} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
               <KindIcon kind={k} color={C.paper} />
@@ -385,9 +386,23 @@ function MapCard({ g, bottom, onClose }: { g: Game | null; bottom: number; onClo
 
 const KIND_LABEL: Record<EventKind, string> = { pickup: 'Pickup', league: 'League', tournament: 'Tournament' };
 
-// Symbol for a pin with no spot count: what kind of event it is.
-function KindIcon({ kind, color }: { kind: EventKind; color: string }) {
-  if (kind === 'league') return <LeagueIcon color={color} />;
-  if (kind === 'tournament') return <TrophyIcon color={color} />;
-  return <PickupIcon color={color} />;
+// Symbol on every game pin: what kind of event it is.
+function KindIcon({ kind, color, big }: { kind: EventKind; color: string; big?: boolean }) {
+  if (kind === 'league') return <LeagueIcon color={color} size={big ? 17 : 14} />;
+  if (kind === 'tournament') return <TrophyIcon color={color} size={big ? 17 : 14} />;
+  return <PickupIcon color={color} size={big ? 12 : 8} />;
+}
+
+// Spots left, as a small badge on the pin's corner (or inline in the legend).
+function SpotsBadge({ n, inline }: { n: number; inline?: boolean }) {
+  return (
+    <View
+      style={[
+        { minWidth: 20, height: 20, paddingHorizontal: 4, borderRadius: 10, backgroundColor: n ? C.ink : C.miss, borderWidth: 1.5, borderColor: C.paper, alignItems: 'center', justifyContent: 'center' },
+        inline ? null : { position: 'absolute', top: 0, right: 0 },
+      ]}
+    >
+      <Txt mono w={700} size={11} color={C.paper}>{n}</Txt>
+    </View>
+  );
 }
