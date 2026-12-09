@@ -120,11 +120,11 @@ export function MapScreen({ ref }: { ref?: Ref<MapHandle> }) {
         if (n === 1) {
           const g = grp.gs[0];
           pos[g.id] = { latitude: g.lat, longitude: g.lng };
-        } else if (n <= 6 || deep) {
+        } else if (n <= 4 || deep) {
           // Spiral out from the shared spot so pins don't overlap (a ring for small groups).
           grp.gs.forEach((g, i) => {
-            const r = n <= 6 ? Math.max(24, (n * 44) / (2 * Math.PI)) : 26 * Math.sqrt(i + 0.5);
-            const t = n <= 6 ? (i / n) * 2 * Math.PI - Math.PI / 2 : i * 2.4;
+            const r = n <= 4 ? Math.max(30, (n * 52) / (2 * Math.PI)) : 30 * Math.sqrt(i + 0.5);
+            const t = n <= 4 ? (i / n) * 2 * Math.PI - Math.PI / 2 : i * 2.4;
             pos[g.id] = toLL(grp.x + r * Math.cos(t), grp.y + r * Math.sin(t));
           });
         } else clusters.push({ key: `${k}-${gi}`, n, at: toLL(grp.x, grp.y), ids: grp.gs.map((g) => g.id) });
@@ -213,8 +213,8 @@ export function MapScreen({ ref }: { ref?: Ref<MapHandle> }) {
                   }}
                 >
                   <View style={{ padding: 6 }}>
-                    <View style={{ minWidth: 44, height: 44, paddingHorizontal: 8, borderRadius: 22, borderWidth: 2, borderColor: C.edge, backgroundColor: C.card, alignItems: 'center', justifyContent: 'center', shadowColor: C.ink, shadowOffset: { width: 0, height: 3 }, shadowOpacity: 1, shadowRadius: 0 }}>
-                      <Txt mono w={800} size={14} color={C.ink}>{c.n}</Txt>
+                    <View style={{ height: 34, paddingHorizontal: 12, borderRadius: 17, borderWidth: 2, borderColor: C.ink, backgroundColor: C.paper, alignItems: 'center', justifyContent: 'center', shadowColor: C.ink, shadowOffset: { width: 0, height: 3 }, shadowOpacity: 1, shadowRadius: 0 }}>
+                      <Txt w={800} size={14} color={C.ink}>{c.n} games</Txt>
                     </View>
                   </View>
                 </Marker>
@@ -240,9 +240,9 @@ export function MapScreen({ ref }: { ref?: Ref<MapHandle> }) {
                           width: 38,
                           height: 38,
                           borderRadius: 19,
-                          borderWidth: 2,
-                          borderColor: mine ? C.g : C.ink,
-                          backgroundColor: isSel ? C.ink : SPORT[g.sport][0],
+                          borderWidth: isSel ? 3 : 2,
+                          borderColor: isSel || mine ? C.g : C.ink,
+                          backgroundColor: SPORT[g.sport][0],
                           alignItems: 'center',
                           justifyContent: 'center',
                           transform: [{ scale: isSel ? 1.2 : 1 }],
@@ -252,7 +252,7 @@ export function MapScreen({ ref }: { ref?: Ref<MapHandle> }) {
                           shadowRadius: 0,
                         }}
                       >
-                        {g.cap ? <Txt mono w={700} size={14} color={isSel ? C.g : C.ink}>{g.cap - g.have}</Txt> : null}
+                        {g.cap ? <Txt mono w={700} size={14} color={C.ink}>{g.cap - g.have}</Txt> : null}
                       </View>
                     </View>
                   </Marker>
