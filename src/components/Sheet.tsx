@@ -2,7 +2,6 @@ import { ReactNode, useEffect, useRef, useState } from 'react';
 import { Animated, Dimensions, Easing, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { C } from '../theme';
-import { Light } from './Txt';
 
 const H = Dimensions.get('window').height;
 
@@ -38,11 +37,11 @@ export function Sheet({ content, onClose }: { content: ReactNode | null; onClose
           right: 0,
           bottom: 0,
           maxHeight: '85%',
-          backgroundColor: C.paper,
+          backgroundColor: C.card,
           borderTopLeftRadius: 28,
           borderTopRightRadius: 28,
-          borderTopWidth: 2,
-          borderColor: C.ink,
+          borderTopWidth: 1,
+          borderColor: C.edge,
           transform: [{ translateY: a.interpolate({ inputRange: [0, 1], outputRange: [H, 0] }) }],
         }}
       >
@@ -50,8 +49,8 @@ export function Sheet({ content, onClose }: { content: ReactNode | null; onClose
           bounces={false}
           contentContainerStyle={{ paddingTop: 12, paddingHorizontal: 22, paddingBottom: Math.max(36, insets.bottom + 12), gap: 14 }}
         >
-          <View style={{ width: 40, height: 5, borderRadius: 3, backgroundColor: '#c9b498', alignSelf: 'center' }} />
-          <Light>{shown}</Light>
+          <View style={{ width: 40, height: 5, borderRadius: 3, backgroundColor: C.line, alignSelf: 'center' }} />
+          {shown}
         </ScrollView>
       </Animated.View>
     </View>

@@ -172,7 +172,7 @@ export function MapScreen({ ref }: { ref?: Ref<MapHandle> }) {
           : [
               ...layout.labels.map(({ k, at }) => (
                 <Marker key={'lbl-' + k} coordinate={at} anchor={{ x: 0.5, y: 1 }} tappable={false}>
-                  <View style={{ backgroundColor: 'rgba(251,241,228,0.9)', paddingVertical: 2, paddingHorizontal: 6, borderRadius: 4 }}>
+                  <View style={{ backgroundColor: 'rgba(27,25,21,0.85)', paddingVertical: 2, paddingHorizontal: 6, borderRadius: 4 }}>
                     <Txt mono w={700} size={11} color={C.mute} style={{ letterSpacing: 1.1, textTransform: 'uppercase' }}>{METRO[k][0]}</Txt>
                   </View>
                 </Marker>
@@ -193,7 +193,7 @@ export function MapScreen({ ref }: { ref?: Ref<MapHandle> }) {
                   }}
                 >
                   <View style={{ padding: 6 }}>
-                    <View style={{ minWidth: 44, height: 44, paddingHorizontal: 8, borderRadius: 22, borderWidth: 2, borderColor: C.ink, backgroundColor: C.white, alignItems: 'center', justifyContent: 'center', shadowColor: C.ink, shadowOffset: { width: 0, height: 3 }, shadowOpacity: 1, shadowRadius: 0 }}>
+                    <View style={{ minWidth: 44, height: 44, paddingHorizontal: 8, borderRadius: 22, borderWidth: 2, borderColor: C.edge, backgroundColor: C.card, alignItems: 'center', justifyContent: 'center', shadowColor: C.ink, shadowOffset: { width: 0, height: 3 }, shadowOpacity: 1, shadowRadius: 0 }}>
                       <Txt mono w={800} size={14} color={C.ink}>{c.n}</Txt>
                     </View>
                   </View>
@@ -242,7 +242,7 @@ export function MapScreen({ ref }: { ref?: Ref<MapHandle> }) {
         {me ? (
           <Marker coordinate={ME} anchor={{ x: 0.5, y: 0.5 }} tappable={false}>
             <View style={{ width: 30, height: 30, borderRadius: 15, backgroundColor: 'rgba(47,107,255,0.2)', alignItems: 'center', justifyContent: 'center' }}>
-              <View style={{ width: 18, height: 18, borderRadius: 9, backgroundColor: '#2f6bff', borderWidth: 3, borderColor: C.white }} />
+              <View style={{ width: 18, height: 18, borderRadius: 9, backgroundColor: '#2f6bff', borderWidth: 3, borderColor: C.card }} />
             </View>
           </Marker>
         ) : null}
@@ -251,7 +251,7 @@ export function MapScreen({ ref }: { ref?: Ref<MapHandle> }) {
       <View pointerEvents="box-none" style={{ position: 'absolute', top: insets.top + 6, left: 14, right: 14, gap: 10 }}>
         <View style={{ paddingBottom: 4 }}>
           <View style={{ position: 'absolute', left: 0, right: 0, top: 4, bottom: 0, backgroundColor: C.ink, borderRadius: 16 }} />
-          <View style={{ height: 50, backgroundColor: C.white, borderWidth: 2, borderColor: C.ink, borderRadius: 16, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 14, gap: 10 }}>
+          <View style={{ height: 50, backgroundColor: C.card, borderWidth: 1, borderColor: C.edge, borderRadius: 16, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 14, gap: 10 }}>
             <View style={{ width: 14, height: 14, borderWidth: 2, borderColor: '#8a8984', borderRadius: 7 }} />
             <TextInput
               value={q}
@@ -260,7 +260,7 @@ export function MapScreen({ ref }: { ref?: Ref<MapHandle> }) {
               placeholderTextColor="#8a8984"
               returnKeyType="search"
               clearButtonMode="while-editing"
-              style={{ flex: 1, fontFamily: font(500), fontSize: 15, color: C.ink }}
+              style={{ flex: 1, fontFamily: font(500), fontSize: 15, color: C.paper }}
             />
           </View>
         </View>
@@ -268,8 +268,8 @@ export function MapScreen({ ref }: { ref?: Ref<MapHandle> }) {
           {(Object.keys(AREA) as AreaKey[]).map((k) => {
             const on = area === k;
             return (
-              <Chunky key={k} depth={3} radius={999} height={34} bg={on ? C.ink : C.white} onPress={() => flyArea(k)} faceStyle={{ paddingHorizontal: 13 }}>
-                <Txt w={800} size={13} color={on ? C.white : C.ink}>{AREA[k].name}</Txt>
+              <Chunky key={k} depth={3} radius={999} height={34} bg={on ? C.g : C.card} shadow={on ? C.gd : C.screen} border={!on} onPress={() => flyArea(k)} faceStyle={{ paddingHorizontal: 13 }}>
+                <Txt w={800} size={13}>{AREA[k].name}</Txt>
               </Chunky>
             );
           })}
@@ -294,7 +294,7 @@ export function MapScreen({ ref }: { ref?: Ref<MapHandle> }) {
       {s.games.length ? null : (
         <View
           pointerEvents="none"
-          style={{ position: 'absolute', left: 14, right: 80, bottom: 116 + Math.max(0, insets.bottom - 34), backgroundColor: C.white, borderWidth: 2, borderColor: C.ink, borderRadius: 16, padding: 14, gap: 2 }}
+          style={{ position: 'absolute', left: 14, right: 80, bottom: 116 + Math.max(0, insets.bottom - 34), backgroundColor: C.card, borderWidth: 1, borderColor: C.edge, borderRadius: 16, padding: 14, gap: 2 }}
         >
           <Txt w={700}>No games on the map yet</Txt>
           <Txt size={13} color={C.mute}>Pickup games will appear here as they're posted.</Txt>
@@ -330,12 +330,12 @@ function MapCard({ g, bottom, onClose }: { g: Game | null; bottom: number; onClo
       }}
     >
       <View style={{ position: 'absolute', left: 0, right: 0, top: 5, bottom: -5, backgroundColor: C.ink, borderRadius: 20 }} />
-      <View style={{ backgroundColor: C.white, borderWidth: 2, borderColor: C.ink, borderRadius: 20, padding: 16, gap: 10 }}>
+      <View style={{ backgroundColor: C.card, borderWidth: 1, borderColor: C.edge, borderRadius: 20, padding: 16, gap: 10 }}>
         <Pressable onPress={onClose} style={{ position: 'absolute', top: 10, right: 12, width: 28, height: 28, borderRadius: 14, backgroundColor: C.line, alignItems: 'center', justifyContent: 'center', zIndex: 2 }}>
           <Txt w={700} size={16}>×</Txt>
         </Pressable>
         <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center', paddingRight: 30 }}>
-          <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: SPORT[live.sport][0], borderWidth: 2, borderColor: C.ink }} />
+          <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: SPORT[live.sport][0], borderWidth: 2, borderColor: C.edge }} />
           <Eyebrow color={C.mute} numberOfLines={1} style={{ flexShrink: 1 }}>
             {live.sport} · {live.day} {live.time} · {METRO[live.m][0]}
           </Eyebrow>

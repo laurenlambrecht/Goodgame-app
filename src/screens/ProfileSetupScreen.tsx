@@ -107,7 +107,7 @@ export function ProfileSetupScreen({ mode = 'setup', onDone }: { mode?: 'setup' 
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
           <Pressable onPress={changePhoto} accessibilityRole="button" accessibilityLabel="Change profile picture">
             <Avatar name={name || '?'} color={color} size={72} photo={shownPhoto} />
-            <View style={{ position: 'absolute', right: -2, bottom: -2, width: 26, height: 26, borderRadius: 13, backgroundColor: C.white, borderWidth: 2, borderColor: C.ink, alignItems: 'center', justifyContent: 'center' }}>
+            <View style={{ position: 'absolute', right: -2, bottom: -2, width: 26, height: 26, borderRadius: 13, backgroundColor: C.card, borderWidth: 1, borderColor: C.edge, alignItems: 'center', justifyContent: 'center' }}>
               <Txt w={900} size={14} color={C.ink}>{shownPhoto ? '✎' : '+'}</Txt>
             </View>
           </Pressable>
@@ -131,7 +131,7 @@ export function ProfileSetupScreen({ mode = 'setup', onDone }: { mode?: 'setup' 
                 key={c}
                 onPress={() => setColor(c)}
                 accessibilityLabel={`Color ${c}`}
-                style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: c, borderWidth: color === c ? 4 : 2, borderColor: C.ink }}
+                style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: c, borderWidth: color === c ? 4 : 2, borderColor: C.edge }}
               />
             ))}
           </View>

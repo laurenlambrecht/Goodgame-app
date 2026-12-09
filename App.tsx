@@ -170,7 +170,7 @@ export default function App() {
         <BtnRow>
           <BigBtn
             label={full ? 'Game is full' : 'Join game'}
-            bg={full ? C.white : C.g}
+            bg={full ? C.card : C.g}
             onPress={() => (full ? close() : run(joinHosted(hostedId(g.id), profile), `You're in for ${g.title}`))}
           />
           <BigBtn label="Not now" grow={false} onPress={close} />
@@ -251,7 +251,7 @@ export default function App() {
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
             {ini.map((c, i) => (
               <View key={i} style={[styles.avatar, { backgroundColor: tints[i % 4] }]}>
-                <Txt w={800} size={13}>{c}</Txt>
+                <Txt w={800} size={13} color={C.ink}>{c}</Txt>
               </View>
             ))}
             {[0, 1].map((i) => (
@@ -353,8 +353,8 @@ export default function App() {
                     }}
                     style={[styles.mrow, metro === k && { backgroundColor: C.g }]}
                   >
-                    <Txt w={700}>{m[0]}</Txt>
-                    <Txt mono size={12}>{games.filter((g) => g.m === k).length} runs</Txt>
+                    <Txt w={700} color={metro === k ? C.ink : undefined}>{m[0]}</Txt>
+                    <Txt mono size={12} color={metro === k ? C.ink : undefined}>{games.filter((g) => g.m === k).length} runs</Txt>
                   </Pressable>
                 ))}
             </View>
@@ -419,16 +419,16 @@ export default function App() {
 }
 
 const styles = StyleSheet.create({
-  avatar: { width: 36, height: 36, borderRadius: 18, borderWidth: 2, borderColor: C.ink, alignItems: 'center', justifyContent: 'center' },
+  avatar: { width: 36, height: 36, borderRadius: 18, borderWidth: 2, borderColor: C.edge, alignItems: 'center', justifyContent: 'center' },
   mrow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
     paddingVertical: 12,
     paddingHorizontal: 14,
-    borderWidth: 2,
-    borderColor: C.ink,
-    borderRadius: 14,
-    backgroundColor: C.white,
+    borderWidth: 1,
+    borderColor: C.edge,
+    borderRadius: 18,
+    backgroundColor: C.dark,
   },
 });

@@ -95,7 +95,7 @@ export function HostGameScreen({
         <Field label="Where" value={place} onChangeText={setPlace} placeholder="Rec center, court 2" maxLength={60} />
         <View style={{ gap: 8 }}>
           <Eyebrow color={C.mute}>{pin ? 'Pin dropped · tap to move it' : 'Tap the map where you’ll play'}</Eyebrow>
-          <View style={{ height: 200, borderRadius: 16, borderWidth: 2, borderColor: C.ink, overflow: 'hidden' }}>
+          <View style={{ height: 200, borderRadius: 16, borderWidth: 2, borderColor: C.edge, overflow: 'hidden' }}>
             <MapView
               style={{ flex: 1 }}
               initialRegion={{ latitude: center.lat, longitude: center.lng, latitudeDelta: 0.12, longitudeDelta: 0.12 }}

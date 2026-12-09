@@ -4,7 +4,7 @@ import { Avatar } from '../components/Avatar';
 import { Chunky } from '../components/Chunky';
 import { Field } from '../components/Field';
 import { Pill } from '../components/Pill';
-import { Eyebrow, Light, Txt } from '../components/Txt';
+import { Eyebrow, Txt } from '../components/Txt';
 import { Sport, SPORT } from '../data';
 import { createGroup, friendlyError } from '../social/api';
 import { useFriends } from '../social/hooks';
@@ -71,15 +71,15 @@ export function NewChatScreen({ onClose, onCreated }: { onClose: () => void; onC
                 <Pressable
                   key={p.uid}
                   onPress={() => setPicked((s) => { const n = new Set(s); if (on) n.delete(p.uid); else n.add(p.uid); return n; })}
-                  style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 10, borderRadius: 14, borderWidth: 2, borderColor: C.ink, backgroundColor: on ? C.gt : C.white }}
-                ><Light>
+                  style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 10, borderRadius: 14, borderWidth: 2, borderColor: C.edge, backgroundColor: on ? C.gt : C.card }}
+                >
                   <Avatar name={p.name} color={p.color} size={34} uid={p.uid} />
                   <View style={{ flex: 1 }}>
                     <Txt w={700}>{p.name}</Txt>
                     <Txt size={13} color={C.mute}>@{p.username}</Txt>
                   </View>
                   <Txt w={900} size={18}>{on ? '✓' : '+'}</Txt>
-                </Light></Pressable>
+                </Pressable>
               );
             })
           ) : (

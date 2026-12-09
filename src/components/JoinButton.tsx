@@ -16,10 +16,10 @@ export function JoinButton({ g, joined, onJoin, onLeave }: { g: Game; joined: bo
   if (g.url) {
     return (
       <Chunky
-        depth={3}
-        radius={10}
-        height={36}
-        bg={C.white}
+        depth={0}
+        radius={999}
+        height={38}
+        bg={C.card}
         onPress={() => openSignup(g)}
         faceStyle={{ paddingHorizontal: 12 }}
       >
@@ -29,23 +29,25 @@ export function JoinButton({ g, joined, onJoin, onLeave }: { g: Game; joined: bo
   }
   return (
     <Chunky
-      depth={3}
-      radius={10}
-      height={36}
-      bg={joined ? C.ink : C.white}
+      depth={joined ? 3 : 0}
+      radius={999}
+      height={38}
+      bg={joined ? C.g : C.card}
+      shadow={C.gd}
+      border={!joined}
       onPress={() => (joined ? onLeave(g.id) : onJoin(g.id))}
       faceStyle={{ paddingHorizontal: 14 }}
     >
-      <Txt w={800} size={14} color={joined ? C.g : C.ink}>
+      <Txt w={800} size={14}>
         {hosting ? 'Hosting' : joined ? 'In ✓' : g.hosted && g.have >= g.cap ? 'Full' : 'Join'}
       </Txt>
     </Chunky>
   );
 }
 
-// Short line under a game's title: where, plus price and source for real listings, or the roster.
+// Short line under a game's title: where, plus price and source for real listings, or the host.
 export function gameSubtitle(g: Game) {
-  if (g.hosted) return `${g.place} · ${g.have}/${g.cap} · hosted by ${g.hosted.hostName}`;
-  if (g.url) return [g.place, g.price, g.cap ? `${g.have}/${g.cap}` : null, `via ${g.source}`].filter(Boolean).join(' · ');
-  return `${g.place} · ${g.have}/${g.cap}`;
+  if (g.hosted) return `${g.place} · hosted by ${g.hosted.hostName}`;
+  if (g.url) return [g.place, g.price, `via ${g.source}`].filter(Boolean).join(' · ');
+  return g.place;
 }

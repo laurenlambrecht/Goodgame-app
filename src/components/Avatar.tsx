@@ -17,7 +17,7 @@ export function Avatar({ name, color = C.g, size = 40, uid, photo }: { name: str
         borderRadius: size / 2,
         backgroundColor: color,
         borderWidth: 2,
-        borderColor: C.ink,
+        borderColor: C.edge,
         alignItems: 'center',
         justifyContent: 'center',
         overflow: 'hidden',
