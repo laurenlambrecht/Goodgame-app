@@ -89,3 +89,13 @@ export const CITY_CENTER: Partial<Record<MetroKey, { lat: number; lng: number }>
 export const REGIONS: RegionKey[] = ['SoCal', 'NorCal', 'Chicago', 'Austin', 'Miami'];
 
 export type Hist = 'ok' | 'late' | 'miss' | null;
+
+export type EventKind = 'pickup' | 'league' | 'tournament';
+
+/** What kind of event a game is, from its listing: Volo league programs and titles naming a league or tournament. */
+export function eventKind(g: Pick<Game, 'id' | 'title' | 'url'>): EventKind {
+  const text = `${g.title} ${g.url ?? ''} ${g.id}`;
+  if (/tournament|tourney|\bcup\b/i.test(text)) return 'tournament';
+  if (/league|volosports\.com\/program|-lg-/i.test(text)) return 'league';
+  return 'pickup';
+}

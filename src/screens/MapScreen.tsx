@@ -3,10 +3,10 @@ import { Animated, Dimensions, Easing, Pressable, ScrollView, TextInput, View } 
 import MapView, { MapPressEvent, Marker, Region } from 'react-native-maps';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Chunky } from '../components/Chunky';
-import { CloseIcon, LocateIcon } from '../components/Icons';
+import { CloseIcon, LeagueIcon, LocateIcon, PickupIcon, TrophyIcon } from '../components/Icons';
 import { JoinButton } from '../components/JoinButton';
 import { Eyebrow, Light, Txt } from '../components/Txt';
-import { AREA, AreaKey, Game, METRO, MetroKey, REGIONS, RegionKey, SPORT } from '../data';
+import { AREA, AreaKey, EventKind, eventKind, Game, METRO, MetroKey, REGIONS, RegionKey, SPORT } from '../data';
 import { useApp } from '../store';
 import { C, font } from '../theme';
 
@@ -139,7 +139,7 @@ export function MapScreen({ ref }: { ref?: Ref<MapHandle> }) {
   const selGame = sel ? s.games.find((g) => g.id === sel) ?? null : null;
 
   return (
-    <View style={{ flex: 1, backgroundColor: '#d1e1e9' }}><Light>
+    <View style={{ flex: 1, backgroundColor: '#d1e1e9' }}>
       <MapView
         ref={map}
         style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}
@@ -152,7 +152,7 @@ export function MapScreen({ ref }: { ref?: Ref<MapHandle> }) {
         onMapReady={() => fitArea('US', false)}
         onRegionChangeComplete={setRegion}
         onPress={onMapPress}
-      >
+      ><Light>
         {zoomedOut
           ? pills.map(({ a, n, at }) => (
               <Marker
@@ -236,7 +236,7 @@ export function MapScreen({ ref }: { ref?: Ref<MapHandle> }) {
                         {g.cap ? (
                           <Txt mono w={700} size={13} color={isSel ? C.g : C.ink}>{g.cap - g.have}</Txt>
                         ) : (
-                          <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: isSel ? C.g : C.ink }} />
+                          <KindIcon kind={eventKind(g)} color={isSel ? C.g : C.ink} />
                         )}
                       </View>
                     </View>
@@ -251,7 +251,7 @@ export function MapScreen({ ref }: { ref?: Ref<MapHandle> }) {
             </View>
           </Marker>
         ) : null}
-      </MapView>
+      </Light></MapView>
 
       <View pointerEvents="box-none" style={{ position: 'absolute', top: insets.top + 6, left: 14, right: 14, gap: 10 }}>
         <View style={{ paddingBottom: 4 }}>
@@ -296,6 +296,20 @@ export function MapScreen({ ref }: { ref?: Ref<MapHandle> }) {
         <LocateIcon color={C.paper} />
       </Chunky>
 
+      {!zoomedOut && !sel && visible.some((g) => !g.cap) ? (
+        <View
+          pointerEvents="none"
+          style={{ position: 'absolute', left: 14, bottom: 116 + Math.max(0, insets.bottom - 34), flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: C.card, borderWidth: 1, borderColor: C.edge, borderRadius: 999, paddingVertical: 9, paddingHorizontal: 14 }}
+        >
+          {(['pickup', 'league', 'tournament'] as const).map((k) => (
+            <View key={k} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+              <KindIcon kind={k} color={C.paper} />
+              <Txt size={12} w={600}>{KIND_LABEL[k]}</Txt>
+            </View>
+          ))}
+        </View>
+      ) : null}
+
       {s.games.length ? null : (
         <View
           pointerEvents="none"
@@ -307,7 +321,7 @@ export function MapScreen({ ref }: { ref?: Ref<MapHandle> }) {
       )}
 
       <MapCard g={selGame} bottom={110 + Math.max(0, insets.bottom - 34)} onClose={() => setSel(null)} />
-    </Light></View>
+    </View>
   );
 }
 
@@ -367,4 +381,13 @@ function MapCard({ g, bottom, onClose }: { g: Game | null; bottom: number; onClo
       </View>
     </Animated.View>
   );
+}
+
+const KIND_LABEL: Record<EventKind, string> = { pickup: 'Pickup', league: 'League', tournament: 'Tournament' };
+
+// Symbol for a pin with no spot count: what kind of event it is.
+function KindIcon({ kind, color }: { kind: EventKind; color: string }) {
+  if (kind === 'league') return <LeagueIcon color={color} />;
+  if (kind === 'tournament') return <TrophyIcon color={color} />;
+  return <PickupIcon color={color} />;
 }
