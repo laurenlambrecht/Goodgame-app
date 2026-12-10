@@ -1,13 +1,16 @@
 import { useState } from 'react';
-import { Modal, ScrollView, Switch, View } from 'react-native';
+import { Modal, Pressable, ScrollView, Switch, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Avatar } from '../components/Avatar';
 import { Chunky } from '../components/Chunky';
-import { CheckIcon, LocateIcon } from '../components/Icons';
+import { CheckIcon, ChevronIcon, LocateIcon } from '../components/Icons';
 import { GameRow } from '../components/GameRow';
 import { Eyebrow, Txt } from '../components/Txt';
 import { AREA, Hist, METRO } from '../data';
+import { LINKS, open } from '../legal';
+import { friendlyError } from '../social/api';
 import { useMe } from '../social/hooks';
+import { unblockUser } from '../social/safety';
 import { useSocial } from '../social/SocialProvider';
 import { useApp } from '../store';
 import { ProfileSetupScreen } from './ProfileSetupScreen';
@@ -46,7 +49,7 @@ export function ProfileScreen() {
   let streak = 0;
   for (let i = shown.length - 1; i >= 0 && shown[i] !== 'miss'; i--) streak++;
   const me = useMe(s.demo);
-  const { profile } = useSocial();
+  const { profile, blocked } = useSocial();
   const [editing, setEditing] = useState(false);
   const card = { marginHorizontal: 22, backgroundColor: C.card, borderWidth: 1, borderColor: C.edge, borderRadius: 22, padding: 16 } as const;
 
@@ -150,7 +153,7 @@ export function ProfileScreen() {
       <View style={{ gap: 12, paddingHorizontal: 22 }}>
         {mine.length ? (
           mine.map((g) => (
-            <GameRow key={g.id} g={g} subtitle={`${g.place} · $5 held`} right={<SmallBtn label="Map" onPress={() => act.showGame(g.id)} />} />
+            <GameRow key={g.id} g={g} subtitle={g.place} right={<SmallBtn label="Map" onPress={() => act.showGame(g.id)} />} />
           ))
         ) : (
           <Txt color={C.mute}>No upcoming games. Games you join show up here.</Txt>
@@ -164,6 +167,32 @@ export function ProfileScreen() {
           <Txt size={13} color={C.mute}>Fill the app with sample games and a sample player to try things out.</Txt>
         </View>
         <Switch value={s.demo} onValueChange={act.setDemo} trackColor={{ true: C.g, false: C.line }} accessibilityLabel="Demo mode" />
+      </View>
+
+      {profile && blocked.length ? (
+        <View style={[card, { marginTop: 12, gap: 10 }]}>
+          <Txt w={700}>Blocked players</Txt>
+          {blocked.map((p) => (
+            <View key={p.uid} style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+              <Avatar name={p.name} color={p.color} size={30} uid={p.uid} />
+              <Txt style={{ flex: 1 }} numberOfLines={1}>{p.name}{p.username ? ` · @${p.username}` : ''}</Txt>
+              <SmallBtn label="Unblock" onPress={() => unblockUser(profile.uid, p).then(() => act.toast(`${p.name} is unblocked`), (e) => act.toast(friendlyError(e)))} />
+            </View>
+          ))}
+        </View>
+      ) : null}
+
+      <View style={[card, { marginTop: 12, paddingVertical: 4 }]}>
+        {([
+          ['Help & contact', LINKS.support],
+          ['Terms of Use', LINKS.terms],
+          ['Privacy Policy', LINKS.privacy],
+        ] as const).map(([label, url], i) => (
+          <Pressable key={label} onPress={() => open(url)} accessibilityRole="link" style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: 12, borderTopWidth: i ? 1 : 0, borderColor: C.edge }}>
+            <Txt w={700} style={{ flex: 1 }}>{label}</Txt>
+            <ChevronIcon color={C.muteD} />
+          </Pressable>
+        ))}
       </View>
 
       <Modal visible={editing} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setEditing(false)}>

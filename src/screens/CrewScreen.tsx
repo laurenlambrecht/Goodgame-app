@@ -9,8 +9,9 @@ import { Eyebrow, Light, Txt } from '../components/Txt';
 import { SPORT } from '../data';
 import { acceptFriend, addFriend, friendlyError, removeFriendship, searchUsers } from '../social/api';
 import { useFriends } from '../social/hooks';
+import { personActions } from '../social/safetyUi';
 import { useSocial } from '../social/SocialProvider';
-import { Profile } from '../social/types';
+import { Person, Profile } from '../social/types';
 import { useApp } from '../store';
 import { C } from '../theme';
 import { ChatScreen } from './ChatScreen';
@@ -58,7 +59,7 @@ function NotConnected() {
 export function CrewScreen() {
   const insets = useSafeAreaInsets();
   const { act } = useApp();
-  const { ready, profile, groups } = useSocial();
+  const { ready, profile, groups, blockedIds } = useSocial();
   const { me, friends, incoming, outgoing } = useFriends();
   const [q, setQ] = useState('');
   const [results, setResults] = useState<Profile[]>([]);
@@ -73,7 +74,7 @@ export function CrewScreen() {
     let live = true;
     const t = setTimeout(() => {
       searchUsers(q, me)
-        .then((r) => live && setResults(r))
+        .then((r) => live && setResults(r.filter((p) => !blockedIds.has(p.uid))))
         .catch(() => live && setResults([]))
         .finally(() => live && setSearching(false));
     }, 300);
@@ -81,7 +82,7 @@ export function CrewScreen() {
       live = false;
       clearTimeout(t);
     };
-  }, [q, ready, me]);
+  }, [q, ready, me, blockedIds]);
 
   if (!ready || !profile) {
     return (
@@ -110,6 +111,10 @@ export function CrewScreen() {
     }
   };
 
+  // Press and hold a player: remove them, or report or block them.
+  const friendActions = (id: string, p: Person) =>
+    personActions(profile.uid, p, act.toast, [{ text: 'Remove friend', onPress: () => confirmRemove(id, p.name, false) }]);
+
   const confirmRemove = (id: string, name: string, pending: boolean) =>
     Alert.alert(pending ? `Cancel request to ${name}?` : `Remove ${name}?`, undefined, [
       { text: 'Keep', style: 'cancel' },
@@ -134,6 +139,7 @@ export function CrewScreen() {
                   <PersonRow
                     key={p.uid}
                     uid={p.uid}
+                    onLongPress={() => personActions(profile.uid, { uid: p.uid, name: p.displayName, username: p.username, color: p.color }, act.toast)}
                     name={p.displayName}
                     color={p.color}
                     sub={`@${p.username}${p.sports?.length ? ' · ' + p.sports.join(', ') : ''}`}
@@ -160,6 +166,7 @@ export function CrewScreen() {
                   name={p.name}
                   color={p.color}
                   sub={`@${p.username} wants to be friends`}
+                  onLongPress={() => personActions(profile.uid, p, act.toast)}
                   right={
                     <View style={{ flexDirection: 'row', gap: 6 }}>
                       <SmallBtn label="Accept" bg={C.g} onPress={() => acceptFriend(f.id).catch((e) => act.toast(friendlyError(e)))} />
@@ -196,7 +203,7 @@ export function CrewScreen() {
         <View style={{ gap: 10, paddingHorizontal: 22 }}>
           {friends.length ? (
             friends.map(({ f, p }) => (
-              <PersonRow key={f.id} uid={p.uid} name={p.name} color={p.color} sub={`@${p.username}`} onLongPress={() => confirmRemove(f.id, p.name, false)} />
+              <PersonRow key={f.id} uid={p.uid} name={p.name} color={p.color} sub={`@${p.username}`} onLongPress={() => friendActions(f.id, p)} />
             ))
           ) : (
             <Txt size={14} color={C.mute}>No friends yet. Search for a username above to add someone.</Txt>
@@ -204,7 +211,7 @@ export function CrewScreen() {
           {outgoing.map(({ f, p }) => (
             <PersonRow key={f.id} uid={p.uid} name={p.name} color={p.color} sub={`@${p.username} · request sent`} right={<SmallBtn label="Cancel" onPress={() => confirmRemove(f.id, p.name, true)} />} />
           ))}
-          {friends.length ? <Eyebrow color={C.tabMute}>Press and hold a friend to remove them</Eyebrow> : null}
+          {friends.length ? <Eyebrow color={C.tabMute}>Press and hold a friend to remove, report or block them</Eyebrow> : null}
         </View>
       </ScrollView>
 

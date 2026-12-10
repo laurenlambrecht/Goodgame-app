@@ -77,6 +77,20 @@ await t('bob cannot delete', assertFails(db('bob').doc('games/h1').delete()));
 await t('bob reports a game', assertSucceeds(db('bob').collection('reports').add({ gameId: 'h1', by: 'bob', reason: 'spam' })));
 await t('bob cannot report as alice', assertFails(db('bob').collection('reports').add({ gameId: 'h1', by: 'alice', reason: 'x' })));
 await t('bob cannot read reports', assertFails(db('bob').collection('reports').get()));
+await t('bob reports a message', assertSucceeds(db('bob').collection('reports').add({ by: 'bob', kind: 'message', groupId: 'g1', messageId: 'm1', userId: 'alice', text: 'rude', reason: 'Harassment or hate', createdAt: FV.serverTimestamp() })));
+await t('bob reports a player', assertSucceeds(db('bob').collection('reports').add({ by: 'bob', kind: 'user', userId: 'alice', reason: 'Spam or scam' })));
+await t('report needs a target', assertFails(db('bob').collection('reports').add({ by: 'bob', kind: 'user', reason: 'x' })));
+await t('report rejects extra fields', assertFails(db('bob').collection('reports').add({ by: 'bob', userId: 'alice', reason: 'x', status: 'closed' })));
+await t('report rejects unknown kind', assertFails(db('bob').collection('reports').add({ by: 'bob', kind: 'other', userId: 'alice', reason: 'x' })));
+
+const card = { uid: 'alice', name: 'alice', username: 'alice', color: '#fff' };
+await t('bob blocks alice', assertSucceeds(db('bob').doc('blocks/bob').set({ uids: FV.arrayUnion('alice'), people: FV.arrayUnion(card), updatedAt: FV.serverTimestamp() }, { merge: true })));
+await t('bob reads his blocks', assertSucceeds(db('bob').doc('blocks/bob').get()));
+await t('alice cannot see bob blocks', assertFails(db('alice').doc('blocks/bob').get()));
+await t('alice cannot write bob blocks', assertFails(db('alice').doc('blocks/bob').set({ uids: [] })));
+await t('bob unblocks alice', assertSucceeds(db('bob').doc('blocks/bob').set({ uids: FV.arrayRemove('alice'), people: FV.arrayRemove(card) }, { merge: true })));
+await t('blocks rejects extra fields', assertFails(db('bob').doc('blocks/bob').set({ uids: [], people: [], note: 'x' })));
+await t('bob deletes his blocks', assertSucceeds(db('bob').doc('blocks/bob').delete()));
 await t('alice deletes her game', assertSucceeds(db('alice').doc('games/h1').delete()));
 
 await t('bob reads listings', assertSucceeds(db('bob').collection('listings').where('start', '>=', TS.now()).get()));

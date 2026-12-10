@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Chunky } from '../components/Chunky';
 import { Field } from '../components/Field';
 import { Eyebrow, Txt } from '../components/Txt';
+import { LINKS, open } from '../legal';
 import { friendlyError, resetPassword, signIn, signUp } from '../social/api';
 import { C } from '../theme';
 
@@ -75,6 +76,16 @@ export function AuthScreen() {
         </View>
 
         {msg ? <Txt size={14} color={msg.bad ? C.miss : C.gd}>{msg.text}</Txt> : null}
+
+        {mode === 'up' ? (
+          <Txt size={13} color={C.mute}>
+            {'By creating an account you agree to the '}
+            <Txt size={13} w={700} color={C.paper} onPress={() => open(LINKS.terms)} accessibilityRole="link">Terms of Use</Txt>
+            {' and '}
+            <Txt size={13} w={700} color={C.paper} onPress={() => open(LINKS.privacy)} accessibilityRole="link">Privacy Policy</Txt>
+            {'. GoodGame has no tolerance for harassment, hate or explicit content; you can report or block anyone.'}
+          </Txt>
+        ) : null}
 
         <Chunky height={54} depth={5} radius={14} bg={C.g} shadow={C.gd} border={false} onPress={go}>
           <Txt w={800} size={17}>{busy ? 'One sec…' : mode === 'up' ? 'Create account' : 'Sign in'}</Txt>

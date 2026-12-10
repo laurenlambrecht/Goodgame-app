@@ -24,9 +24,10 @@ import { HostGameScreen } from './src/screens/HostGameScreen';
 import { ProfileScreen } from './src/screens/ProfileScreen';
 import { AuthGate } from './src/social/AuthGate';
 import { friendlyError } from './src/social/api';
-import { cancelHosted, HostedGame, hostedId, joinHosted, leaveHosted, reportHosted, toGame, watchHostedGames } from './src/social/games';
+import { cancelHosted, HostedGame, hostedId, joinHosted, leaveHosted, toGame, watchHostedGames } from './src/social/games';
 import { watchListings } from './src/social/listingsFeed';
 import { SocialProvider, useSocial } from './src/social/SocialProvider';
+import { askBlock, askReport } from './src/social/safetyUi';
 import { Listing, realGames } from './src/listings';
 import { Profile } from './src/social/types';
 import { Actions, AppState, Ctx } from './src/store';
@@ -43,14 +44,17 @@ function HostedFeed({
   onListings: (l: Listing[]) => void;
   onProfile: (p: Profile | null) => void;
 }) {
-  const { user, profile } = useSocial();
+  const { user, profile, blockedIds } = useSocial();
   const uid = user?.uid;
+  const [raw, setRaw] = useState<HostedGame[]>([]);
   useEffect(() => onProfile(profile), [profile, onProfile]);
   useEffect(() => {
-    onGames([]);
+    setRaw([]);
     if (!uid) return;
-    return watchHostedGames(onGames);
-  }, [uid, onGames]);
+    return watchHostedGames(setRaw);
+  }, [uid]);
+  // Games hosted by players you blocked don't show up.
+  useEffect(() => onGames(raw.filter((g) => !blockedIds.has(g.host))), [raw, blockedIds, onGames]);
   // Fresh real listings from the daily refresh; the bundled list covers the gap until they load.
   useEffect(() => {
     if (!uid) return;
@@ -182,13 +186,26 @@ export default function App() {
           />
           <BigBtn label="Not now" grow={false} onPress={close} />
         </BtnRow>
-        <Pressable
-          onPress={() => run(reportHosted(hostedId(g.id), profile.uid, 'Reported from the game card'), 'Thanks. We’ll take a look.')}
-          hitSlop={8}
-          style={{ alignSelf: 'center' }}
-        >
-          <Txt size={13} color={C.mute}>Report this game</Txt>
-        </Pressable>
+        <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 24 }}>
+          <Pressable
+            onPress={() => askReport(profile.uid, 'this game', { kind: 'game', gameId: hostedId(g.id), userId: g.hosted?.host }, toast)}
+            hitSlop={8}
+          >
+            <Txt size={13} color={C.mute}>Report this game</Txt>
+          </Pressable>
+          {g.hosted && g.hosted.host !== profile.uid ? (
+            <Pressable
+              onPress={() => {
+                const h = g.hosted!;
+                const card = hostedRaw.find((x) => x.id === hostedId(g.id))?.people[h.host];
+                askBlock(profile.uid, card ?? { uid: h.host, name: h.hostName, username: '', color: C.g }, toast, close);
+              }}
+              hitSlop={8}
+            >
+              <Txt size={13} color={C.mute}>Block host</Txt>
+            </Pressable>
+          ) : null}
+        </View>
       </>,
     );
   };
@@ -239,7 +256,7 @@ export default function App() {
       setHist((h) => ['ok', ...h.slice(0, 9)]);
       setGamesPlayed((n) => n + 1);
       countTo(score + 2);
-      toast('Checked in. $5 refunded · +2 pts');
+      toast('Checked in · +2 pts');
     },
     showGame: (id) => {
       setTabState('maps');
@@ -254,7 +271,7 @@ export default function App() {
         <>
           <Eyebrow color={C.gd}>Tonight · 7:00 PM</Eyebrow>
           <H3>{g.title}</H3>
-          <Kv rows={[['Where', `${g.place}, ${METRO[g.m][0]}`], ['Level', g.level], ['Deposit', `$5 · ${checked ? 'refunded' : 'held'}`], ['Roster', `${g.have}/${g.cap}`]]} />
+          <Kv rows={[['Where', `${g.place}, ${METRO[g.m][0]}`], ['Level', g.level], ['Status', checked ? 'Checked in' : 'You’re in'], ['Roster', `${g.have}/${g.cap}`]]} />
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
             {ini.map((c, i) => (
               <View key={i} style={[styles.avatar, { backgroundColor: tints[i % 4] }]}>
@@ -267,7 +284,7 @@ export default function App() {
               </View>
             ))}
           </View>
-          <P>Show up on time for +2. A no-show forfeits the $5 and drops your score by 3.</P>
+          <P>Show up on time for +2. A no-show drops your score by 3.</P>
           <BtnRow>
             <BigBtn label="Get directions" bg={C.g} onPress={() => { close(); act.showGame(g.id); }} />
             <BigBtn label="Close" grow={false} onPress={close} />
@@ -287,18 +304,18 @@ export default function App() {
           <Eyebrow color={C.gd}>{g.day} · {g.time} · {g.place}</Eyebrow>
           <H3>Join {g.title}?</H3>
           <P>
-            We hold a <B>$5 deposit</B> and refund it when you check in. Showing up earns <B>+2</B>, and flaking costs <B>−3</B>.
+            Saving a spot tells the crew you’re coming. Showing up earns <B>+2</B>, and flaking costs <B>−3</B>.
           </P>
           <Kv rows={[['Spots left', String(g.cap - g.have)], ['Level', g.level]]} />
           <BtnRow>
             <BigBtn
-              label="Hold $5 & join"
+              label="Save my spot"
               bg={C.g}
               onPress={() => {
                 setJoined((j) => new Set(j).add(id));
                 bumpHave(id, 1);
                 close();
-                toast(`You're in. $5 held for ${g.place}`);
+                toast(`You're in for ${g.place}`);
               }}
             />
             <BigBtn label="Not now" grow={false} onPress={close} />
@@ -315,9 +332,9 @@ export default function App() {
         <>
           <H3>Leave {g.title}?</H3>
           {soon ? (
-            <P>This game starts in under 24 hours, so leaving now <B>forfeits your $5</B> and counts as a strike.</P>
+            <P>This game starts in under 24 hours, so leaving now <B>counts as a strike</B>.</P>
           ) : (
-            <P>More than 24 hours out, so your $5 is refunded in full.</P>
+            <P>More than 24 hours out, so there’s no strike.</P>
           )}
           <BtnRow>
             <BigBtn
@@ -331,7 +348,7 @@ export default function App() {
                 });
                 bumpHave(id, -1);
                 close();
-                toast(soon ? 'Left game · $5 forfeited' : 'Left game · $5 refunded');
+                toast(soon ? 'Left game · strike added' : 'Left game');
               }}
             />
             <BigBtn label="Stay in" grow={false} onPress={close} />
