@@ -25,7 +25,8 @@ async function find() {
         console.warn(`${city.name} ${src} failed: ${r.reason?.message ?? r.reason}`);
         continue;
       }
-      console.log(`${city.name} ${src}: ${r.value.length}`);
+      const bySport = Object.entries(r.value.reduce((m, l) => ({ ...m, [l.sport]: (m[l.sport] ?? 0) + 1 }), {}));
+      console.log(`${city.name} ${src}: ${r.value.length} (${bySport.map(([k, n]) => `${k} ${n}`).join(', ')})`);
       for (const l of r.value) all.set(l.id, l);
     }
   }
